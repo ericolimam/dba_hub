@@ -1,0 +1,179 @@
+{
+  "app": {
+    "name": "DBA Hub",
+    "tagline": "Centralización de la información y los recursos del equipo DBA"
+  },
+  "common": {
+    "new": "Nuevo",
+    "edit": "Editar",
+    "view": "Ver",
+    "delete": "Eliminar",
+    "deleted": "Registro eliminado.",
+    "save": "Guardar",
+    "saved": "Registro guardado.",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "search": "Buscar...",
+    "filter": "Filtrar",
+    "all": "Todos",
+    "clearFilters": "Limpiar filtros",
+    "actions": "Acciones",
+    "status": "Estado",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "inactiveSuffix": " (inactivo)",
+    "name": "Nombre",
+    "logo": "Logotipo",
+    "createdAt": "Fecha de registro",
+    "createdBy": "Usuario de registro",
+    "system": "Sistema",
+    "uploadImage": "Subir imagen",
+    "replaceImage": "Reemplazar",
+    "removeImage": "Quitar",
+    "uploading": "Subiendo...",
+    "imageHint": "PNG, JPG, WEBP o GIF hasta 2 MB."
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "catalog": "Catálogo",
+    "databases": "Bases de datos",
+    "servers": "Servidores",
+    "registry": "Registros",
+    "environments": "Entornos",
+    "operatingSystems": "Sistemas operativos",
+    "dbms": "SGBD",
+    "vendors": "Proveedores",
+    "services": "Servicios",
+    "admin": "Administración",
+    "users": "Usuarios",
+    "profiles": "Perfiles de acceso",
+    "audit": "Auditoría"
+  },
+  "table": {
+    "columns": "Elegir columnas",
+    "viewList": "Lista",
+    "viewCards": "Tarjetas",
+    "viewSplit": "Panel lateral",
+    "groupBy": "Agrupar por:",
+    "chooseColumn": "Elegir columna",
+    "noGrouping": "Sin agrupación",
+    "sortBy": "Ordenar por {column}",
+    "empty": "(vacío)",
+    "noResults": "No se encontraron registros.",
+    "selectRow": "Seleccione un registro de la lista.",
+    "showing": "Mostrando {from}-{to} de {total}",
+    "perPage": "Por página:",
+    "previous": "Página anterior",
+    "next": "Página siguiente"
+  },
+  "confirm": {
+    "deleteTitle": "Eliminar registro",
+    "deleteDescription": "¿Seguro que desea eliminar \"{name}\"? Esta acción no se puede deshacer."
+  },
+  "validation": {
+    "required": "Campo obligatorio.",
+    "maxLength": "Máximo {max} caracteres."
+  },
+  "pages": {
+    "dashboard": {
+      "subtitle": "Visión general del catálogo de bases de datos",
+      "welcome": "Hola, {name}",
+      "systemStatus": "Estado del sistema",
+      "api": "API",
+      "database": "Base de datos",
+      "online": "en línea",
+      "offline": "sin conexión",
+      "up": "conectada",
+      "down": "no disponible"
+    },
+    "databases": {
+      "subtitle": "Bases de datos catalogadas en la infraestructura"
+    },
+    "servers": {
+      "subtitle": "Servidores que alojan las bases de datos"
+    },
+    "environments": {
+      "subtitle": "Entornos de la infraestructura (producción, pruebas...)"
+    },
+    "operatingSystems": {
+      "subtitle": "Sistemas operativos y versiones"
+    },
+    "dbms": {
+      "subtitle": "Sistemas gestores de bases de datos"
+    },
+    "vendors": {
+      "subtitle": "Proveedores de software",
+      "name": "Proveedor",
+      "new": "Nuevo proveedor",
+      "edit": "Editar proveedor"
+    },
+    "services": {
+      "subtitle": "Servicios asociables a las bases de datos"
+    },
+    "users": {
+      "subtitle": "Usuarios con acceso al sistema"
+    },
+    "profiles": {
+      "subtitle": "Permisos de acceso por módulo"
+    },
+    "audit": {
+      "subtitle": "Registro de las acciones de los usuarios"
+    },
+    "admin": {
+      "subtitle": "Gestión de usuarios, perfiles y auditoría"
+    },
+    "comingSoon": {
+      "title": "En construcción",
+      "description": "Esta pantalla estará disponible en el Sprint {sprint}."
+    },
+    "forbidden": {
+      "title": "Acceso denegado",
+      "description": "Su perfil no tiene permiso para acceder a este módulo."
+    }
+  },
+  "topbar": {
+    "toggleSidebar": "Mostrar/ocultar menú",
+    "language": "Idioma",
+    "theme": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema",
+    "settings": "Administración"
+  },
+  "userMenu": {
+    "logout": "Cerrar sesión"
+  },
+  "login": {
+    "title": "Iniciar sesión",
+    "subtitle": "Introduzca sus credenciales para acceder",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Entrar",
+    "submitting": "Entrando...",
+    "expired": "Su sesión ha finalizado. Inicie sesión de nuevo."
+  },
+  "errors": {
+    "generic": "Se produjo un error inesperado. Inténtelo de nuevo.",
+    "INVALID_CREDENTIALS": "Correo electrónico o contraseña incorrectos.",
+    "USER_INACTIVE": "El usuario está inactivo. Contacte con el administrador.",
+    "TOO_MANY_ATTEMPTS": "Demasiados intentos. Espere unos minutos e inténtelo de nuevo.",
+    "LOGIN_FAILED": "No se pudo iniciar sesión. Inténtelo de nuevo.",
+    "NETWORK_ERROR": "No se pudo contactar con el servidor.",
+    "UNAUTHORIZED": "Su sesión ha finalizado.",
+    "SESSION_INVALID": "Su sesión ha finalizado.",
+    "FORBIDDEN": "No tiene permiso para esta acción.",
+    "VALIDATION_ERROR": "El formulario contiene datos no válidos.",
+    "NOT_FOUND": "Registro no encontrado.",
+    "UNIQUE_CONSTRAINT": "Ya existe un registro con estos datos.",
+    "FOREIGN_KEY_CONSTRAINT": "El registro está en uso y no se puede eliminar.",
+    "INTERNAL_ERROR": "Error interno del servidor.",
+    "VENDOR_NOT_FOUND": "Proveedor no encontrado.",
+    "VENDOR_NAME_TAKEN": "Ya existe un proveedor con este nombre.",
+    "VENDOR_IN_USE": "El proveedor está asociado a sistemas operativos o SGBD. Desactívelo en lugar de eliminarlo.",
+    "IMAGE_NOT_FOUND": "La imagen ya no existe. Súbala de nuevo.",
+    "FILE_REQUIRED": "Seleccione un archivo.",
+    "FILE_EMPTY": "El archivo está vacío.",
+    "FILE_TOO_LARGE": "La imagen supera los 2 MB.",
+    "FILE_TYPE_NOT_ALLOWED": "Formato no compatible. Use PNG, JPG, WEBP o GIF."
+  }
+}

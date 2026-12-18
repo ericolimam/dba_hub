@@ -1,0 +1,346 @@
+// DBA Hub: schema da base de dados (ver docs/SPRINTS.md).
+//
+// Convenções:
+// - Sem multi-tenancy: uma única empresa.
+// - Todos os cadastros têm `active` (estado), `createdAt`/`createdById` (data e utilizador de cadastro,
+//   só de leitura) e `updatedAt`. A exclusão é lógica (active = false); a física só sem referências.
+// - Unicidade de nomes sem distinguir maiúsculas: garantida no service (o índice único apanha o caso exato).
+// - Imagens (logótipos e fotos) guardadas na própria base de dados, na tabela `images` (bytea).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum InfraType {
+  CLOUD
+  ON_PREM
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+}
+
+// ---------------------------------------------------------------------------------------------
+// Imagens
+// ---------------------------------------------------------------------------------------------
+
+model Image {
+  id          String   @id @default(uuid()) @db.Uuid
+  data        Bytes
+  mimeType    String   @map("mime_type")
+  size        Int
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById String?  @map("created_by_id") @db.Uuid
+
+  createdBy        User?             @relation("ImageCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  userPhotos       User[]            @relation("UserPhoto")
+  vendors          Vendor[]
+  operatingSystems OperatingSystem[]
+  dbms             Dbms[]
+
+  @@map("images")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Administração: perfis, utilizadores e auditoria
+// ---------------------------------------------------------------------------------------------
+
+model Profile {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  /// Perfil do sistema (Administrador): não pode ser eliminado nem perder permissões.
+  isSystem    Boolean  @default(false) @map("is_system")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById String?  @map("created_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  createdBy   User?               @relation("ProfileCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  permissions ProfilePermission[]
+  users       User[]              @relation("UserProfile")
+
+  @@map("profiles")
+}
+
+/// Permissões de um perfil por módulo (chaves em src/shared/modules.ts).
+model ProfilePermission {
+  profileId String  @map("profile_id") @db.Uuid
+  module    String
+  canView   Boolean @default(false) @map("can_view")
+  canCreate Boolean @default(false) @map("can_create")
+  canEdit   Boolean @default(false) @map("can_edit")
+  canDelete Boolean @default(false) @map("can_delete")
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, module])
+  @@map("profile_permissions")
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  name         String
+  /// Guardado em minúsculas
+  email        String    @unique
+  phone        String?
+  passwordHash String    @map("password_hash")
+  photoId      String?   @map("photo_id") @db.Uuid
+  profileId    String    @map("profile_id") @db.Uuid
+  lastLoginAt  DateTime? @map("last_login_at")
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  createdById  String?   @map("created_by_id") @db.Uuid
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  photo     Image?  @relation("UserPhoto", fields: [photoId], references: [id], onDelete: SetNull)
+  profile   Profile @relation("UserProfile", fields: [profileId], references: [id], onDelete: Restrict)
+  createdBy User?   @relation("UserCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdUsers            User[]                @relation("UserCreatedBy")
+  createdImages           Image[]               @relation("ImageCreatedBy")
+  createdProfiles         Profile[]             @relation("ProfileCreatedBy")
+  createdEnvironments     Environment[]         @relation("EnvironmentCreatedBy")
+  createdVendors          Vendor[]              @relation("VendorCreatedBy")
+  createdOperatingSystems OperatingSystem[]     @relation("OperatingSystemCreatedBy")
+  createdDbms             Dbms[]                @relation("DbmsCreatedBy")
+  createdServices         Service[]             @relation("ServiceCreatedBy")
+  createdServers          Server[]              @relation("ServerCreatedBy")
+  createdDatabases        Database[]            @relation("DatabaseCreatedBy")
+  createdDbmsVersions     DatabaseDbmsVersion[] @relation("DbmsVersionCreatedBy")
+  createdOsVersions       DatabaseOsVersion[]   @relation("OsVersionCreatedBy")
+  auditLogs               AuditLog[]
+
+  @@index([profileId])
+  @@map("users")
+}
+
+/// Registo de todas as ações dos utilizadores, por módulo.
+model AuditLog {
+  id          String      @id @default(uuid()) @db.Uuid
+  occurredAt  DateTime    @default(now()) @map("occurred_at")
+  /// null se o utilizador foi eliminado; o nome fica guardado em `userName`
+  userId      String?     @map("user_id") @db.Uuid
+  userName    String      @map("user_name")
+  module      String
+  action      AuditAction
+  entityId    String?     @map("entity_id")
+  /// Descrição legível do registo afetado (ex.: nome do servidor)
+  entityLabel String?     @map("entity_label")
+  /// Estado antes e depois (sem campos sensíveis como passwordHash)
+  before      Json?
+  after       Json?
+  ipAddress   String?     @map("ip_address")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([occurredAt])
+  @@index([module, occurredAt])
+  @@index([entityId])
+  @@index([userId])
+  @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Cadastros operacionais
+// ---------------------------------------------------------------------------------------------
+
+model Environment {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  /// #rrggbb em minúsculas
+  color       String   @db.VarChar(7)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById String?  @map("created_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  createdBy User?    @relation("EnvironmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  servers   Server[]
+
+  @@map("environments")
+}
+
+model Vendor {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  logoId      String?  @map("logo_id") @db.Uuid
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById String?  @map("created_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  logo             Image?            @relation(fields: [logoId], references: [id], onDelete: SetNull)
+  createdBy        User?             @relation("VendorCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  operatingSystems OperatingSystem[]
+  dbms             Dbms[]
+
+  @@map("vendors")
+}
+
+model OperatingSystem {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  version     String
+  vendorId    String   @map("vendor_id") @db.Uuid
+  logoId      String?  @map("logo_id") @db.Uuid
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById String?  @map("created_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  vendor     Vendor              @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  logo       Image?              @relation(fields: [logoId], references: [id], onDelete: SetNull)
+  createdBy  User?               @relation("OperatingSystemCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  servers    Server[]
+  osVersions DatabaseOsVersion[]
+
+  @@unique([name, version])
+  @@index([vendorId])
+  @@map("operating_systems")
+}
+
+/// SGBD (ex.: PostgreSQL, SQL Server, Oracle Database)
+model Dbms {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  vendorId    String?  @map("vendor_id") @db.Uuid
+  logoId      String?  @map("logo_id") @db.Uuid
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById String?  @map("created_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  vendor    Vendor?    @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  logo      Image?     @relation(fields: [logoId], references: [id], onDelete: SetNull)
+  createdBy User?      @relation("DbmsCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  databases Database[]
+
+  @@index([vendorId])
+  @@map("dbms")
+}
+
+/// Serviços associáveis a um banco de dados (ex.: SQL Agent, Replicação, Backup)
+model Service {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById String?  @map("created_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  createdBy User?             @relation("ServiceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  databases DatabaseService[]
+
+  @@map("services")
+}
+
+model Server {
+  id                String    @id @default(uuid()) @db.Uuid
+  name              String    @unique
+  /// IPv4 ou IPv6
+  ipAddress         String    @map("ip_address") @db.VarChar(45)
+  environmentId     String    @map("environment_id") @db.Uuid
+  operatingSystemId String    @map("operating_system_id") @db.Uuid
+  cpuCount          Int       @map("cpu_count")
+  coresPerSocket    Int       @map("cores_per_socket")
+  infraType         InfraType @map("infra_type")
+  active            Boolean   @default(true)
+  createdAt         DateTime  @default(now()) @map("created_at")
+  createdById       String?   @map("created_by_id") @db.Uuid
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  environment     Environment     @relation(fields: [environmentId], references: [id], onDelete: Restrict)
+  operatingSystem OperatingSystem @relation(fields: [operatingSystemId], references: [id], onDelete: Restrict)
+  createdBy       User?           @relation("ServerCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  databases       Database[]
+
+  @@index([environmentId])
+  @@index([operatingSystemId])
+  @@map("servers")
+}
+
+/// Banco de dados catalogado. O ambiente vem do servidor.
+model Database {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  serverId    String   @map("server_id") @db.Uuid
+  dbmsId      String   @map("dbms_id") @db.Uuid
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById String?  @map("created_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  server       Server                @relation(fields: [serverId], references: [id], onDelete: Restrict)
+  dbms         Dbms                  @relation(fields: [dbmsId], references: [id], onDelete: Restrict)
+  createdBy    User?                 @relation("DatabaseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  dbmsVersions DatabaseDbmsVersion[]
+  osVersions   DatabaseOsVersion[]
+  services     DatabaseService[]
+
+  @@unique([serverId, name])
+  @@index([dbmsId])
+  @@map("databases")
+}
+
+/// Histórico de versões do SGBD de um banco de dados.
+model DatabaseDbmsVersion {
+  id          String    @id @default(uuid()) @db.Uuid
+  databaseId  String    @map("database_id") @db.Uuid
+  version     String
+  /// Data em que a versão foi aplicada
+  appliedAt   DateTime? @map("applied_at") @db.Date
+  notes       String?
+  isCurrent   Boolean   @default(false) @map("is_current")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  createdById String?   @map("created_by_id") @db.Uuid
+
+  database  Database @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+  createdBy User?    @relation("DbmsVersionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([databaseId])
+  @@map("database_dbms_versions")
+}
+
+/// Histórico de versões do sistema operacional de um banco de dados.
+model DatabaseOsVersion {
+  id                String    @id @default(uuid()) @db.Uuid
+  databaseId        String    @map("database_id") @db.Uuid
+  operatingSystemId String    @map("operating_system_id") @db.Uuid
+  appliedAt         DateTime? @map("applied_at") @db.Date
+  notes             String?
+  isCurrent         Boolean   @default(false) @map("is_current")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  createdById       String?   @map("created_by_id") @db.Uuid
+
+  database        Database        @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+  operatingSystem OperatingSystem @relation(fields: [operatingSystemId], references: [id], onDelete: Restrict)
+  createdBy       User?           @relation("OsVersionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([databaseId])
+  @@map("database_os_versions")
+}
+
+/// Serviços associados a um banco de dados.
+model DatabaseService {
+  databaseId String   @map("database_id") @db.Uuid
+  serviceId  String   @map("service_id") @db.Uuid
+  notes      String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  database Database @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+  service  Service  @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@id([databaseId, serviceId])
+  @@index([serviceId])
+  @@map("database_services")
+}

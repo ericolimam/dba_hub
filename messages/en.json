@@ -1,0 +1,179 @@
+{
+  "app": {
+    "name": "DBA Hub",
+    "tagline": "Central hub for the DBA team's information and resources"
+  },
+  "common": {
+    "new": "New",
+    "edit": "Edit",
+    "view": "View",
+    "delete": "Delete",
+    "deleted": "Record deleted.",
+    "save": "Save",
+    "saved": "Record saved.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "search": "Search...",
+    "filter": "Filter",
+    "all": "All",
+    "clearFilters": "Clear filters",
+    "actions": "Actions",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "inactiveSuffix": " (inactive)",
+    "name": "Name",
+    "logo": "Logo",
+    "createdAt": "Created at",
+    "createdBy": "Created by",
+    "system": "System",
+    "uploadImage": "Upload image",
+    "replaceImage": "Replace",
+    "removeImage": "Remove",
+    "uploading": "Uploading...",
+    "imageHint": "PNG, JPG, WEBP or GIF up to 2 MB."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "catalog": "Catalog",
+    "databases": "Databases",
+    "servers": "Servers",
+    "registry": "Registry",
+    "environments": "Environments",
+    "operatingSystems": "Operating systems",
+    "dbms": "DBMS",
+    "vendors": "Vendors",
+    "services": "Services",
+    "admin": "Administration",
+    "users": "Users",
+    "profiles": "Access profiles",
+    "audit": "Audit"
+  },
+  "table": {
+    "columns": "Choose columns",
+    "viewList": "List",
+    "viewCards": "Cards",
+    "viewSplit": "Side panel",
+    "groupBy": "Group by:",
+    "chooseColumn": "Choose column",
+    "noGrouping": "No grouping",
+    "sortBy": "Sort by {column}",
+    "empty": "(empty)",
+    "noResults": "No records found.",
+    "selectRow": "Select a record from the list.",
+    "showing": "Showing {from}-{to} of {total}",
+    "perPage": "Per page:",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "confirm": {
+    "deleteTitle": "Delete record",
+    "deleteDescription": "Are you sure you want to delete \"{name}\"? This action cannot be undone."
+  },
+  "validation": {
+    "required": "This field is required.",
+    "maxLength": "Maximum {max} characters."
+  },
+  "pages": {
+    "dashboard": {
+      "subtitle": "Overview of the database catalog",
+      "welcome": "Hello, {name}",
+      "systemStatus": "System status",
+      "api": "API",
+      "database": "Database",
+      "online": "online",
+      "offline": "offline",
+      "up": "connected",
+      "down": "unavailable"
+    },
+    "databases": {
+      "subtitle": "Databases catalogued in the infrastructure"
+    },
+    "servers": {
+      "subtitle": "Servers hosting the databases"
+    },
+    "environments": {
+      "subtitle": "Infrastructure environments (production, staging...)"
+    },
+    "operatingSystems": {
+      "subtitle": "Operating systems and versions"
+    },
+    "dbms": {
+      "subtitle": "Database management systems"
+    },
+    "vendors": {
+      "subtitle": "Software vendors",
+      "name": "Vendor",
+      "new": "New vendor",
+      "edit": "Edit vendor"
+    },
+    "services": {
+      "subtitle": "Services that can be linked to databases"
+    },
+    "users": {
+      "subtitle": "Users with access to the system"
+    },
+    "profiles": {
+      "subtitle": "Access permissions per module"
+    },
+    "audit": {
+      "subtitle": "Log of user actions"
+    },
+    "admin": {
+      "subtitle": "Manage users, profiles and audit"
+    },
+    "comingSoon": {
+      "title": "Under construction",
+      "description": "This screen will be available in Sprint {sprint}."
+    },
+    "forbidden": {
+      "title": "Access denied",
+      "description": "Your profile is not allowed to access this module."
+    }
+  },
+  "topbar": {
+    "toggleSidebar": "Toggle menu",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "settings": "Administration"
+  },
+  "userMenu": {
+    "logout": "Sign out"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Enter your credentials to continue",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "expired": "Your session has ended. Please sign in again."
+  },
+  "errors": {
+    "generic": "An unexpected error occurred. Please try again.",
+    "INVALID_CREDENTIALS": "Incorrect email or password.",
+    "USER_INACTIVE": "This user is inactive. Please contact the administrator.",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Please wait a few minutes and try again.",
+    "LOGIN_FAILED": "Could not sign in. Please try again.",
+    "NETWORK_ERROR": "Could not reach the server.",
+    "UNAUTHORIZED": "Your session has ended.",
+    "SESSION_INVALID": "Your session has ended.",
+    "FORBIDDEN": "You are not allowed to perform this action.",
+    "VALIDATION_ERROR": "The form contains invalid data.",
+    "NOT_FOUND": "Record not found.",
+    "UNIQUE_CONSTRAINT": "A record with this data already exists.",
+    "FOREIGN_KEY_CONSTRAINT": "The record is in use and cannot be deleted.",
+    "INTERNAL_ERROR": "Internal server error.",
+    "VENDOR_NOT_FOUND": "Vendor not found.",
+    "VENDOR_NAME_TAKEN": "A vendor with this name already exists.",
+    "VENDOR_IN_USE": "The vendor is linked to operating systems or DBMS. Deactivate it instead of deleting it.",
+    "IMAGE_NOT_FOUND": "The image no longer exists. Please upload it again.",
+    "FILE_REQUIRED": "Please select a file.",
+    "FILE_EMPTY": "The file is empty.",
+    "FILE_TOO_LARGE": "The image exceeds 2 MB.",
+    "FILE_TYPE_NOT_ALLOWED": "Unsupported format. Use PNG, JPG, WEBP or GIF."
+  }
+}
