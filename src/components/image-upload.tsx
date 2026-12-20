@@ -19,6 +19,8 @@ interface Props {
   /** O que mostrar sem imagem (ex.: iniciais). */
   placeholder?: React.ReactNode;
   disabled?: boolean;
+  /** "round" para fotografias (circular e a preencher); por omissão, logótipos (quadrado, imagem inteira). */
+  shape?: "square" | "round";
   className?: string;
 }
 
@@ -27,7 +29,7 @@ interface Props {
  * O backend valida o tipo pelos bytes do ficheiro; aqui só se evita o pedido em casos óbvios.
  * A imagem anterior é apagada pelo backend quando o registo é gravado com a nova.
  */
-export function ImageUpload({ id, value, onChange, placeholder, disabled, className }: Props) {
+export function ImageUpload({ id, value, onChange, placeholder, disabled, shape = "square", className }: Props) {
   const t = useTranslations("common");
   const errorMessage = useErrorMessage();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -57,10 +59,19 @@ export function ImageUpload({ id, value, onChange, placeholder, disabled, classN
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-center gap-3">
-        <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
+        <div
+          className={cn(
+            "flex size-16 shrink-0 items-center justify-center overflow-hidden border bg-muted/40",
+            shape === "round" ? "rounded-full" : "rounded-lg",
+          )}
+        >
           {src ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt="" className="size-full bg-white object-contain" />
+            <img
+              src={src}
+              alt=""
+              className={cn("size-full bg-white", shape === "round" ? "object-cover" : "object-contain")}
+            />
           ) : (
             (placeholder ?? <ImageIcon className="size-6 text-muted-foreground" />)
           )}

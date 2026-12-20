@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { listInMemory, sameText } from "../../lib/in-memory.js";
 import type { ListParams } from "../../lib/pagination.js";
+import { toOptions } from "../../lib/options.js";
 import type { Vendor, VendorInput, VendorRepository, VendorSort } from "./vendors.repository.js";
 
 export class InMemoryVendorRepository implements VendorRepository {
@@ -14,6 +15,10 @@ export class InMemoryVendorRepository implements VendorRepository {
       searchIn: (item) => [item.name],
       sortValue: (item, sort) => item[sort],
     });
+  }
+
+  async options() {
+    return toOptions(this.items, (item) => ({ logoId: item.logoId }));
   }
 
   // Devolve cópias, como o Prisma: o service compara o registo antes e depois de alterar.

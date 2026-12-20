@@ -39,6 +39,11 @@ npm run dev          # arranca o frontend (3000) e o backend (3333)
 npm run typecheck    # TypeScript nas duas apps
 npm run lint
 npm test             # Vitest nas duas apps (os testes de integração usam a base dba_hub)
+npm run test:e2e     # Playwright (Edge): fluxos, acessibilidade e traduções
 ```
+
+## Produção e cópias de segurança
+
+A instalação em produção, o serviço do Windows, as cópias de segurança (`scripts/backup.ps1`) e o restauro (`scripts/restore.ps1`) estão descritos em [docs/INSTALL.md](docs/INSTALL.md).
 
 Utilizador criado pelo seed: `admin@dbahub.local`, com a password definida em `SEED_ADMIN_PASSWORD`.

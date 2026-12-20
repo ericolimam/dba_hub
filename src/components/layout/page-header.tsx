@@ -1,13 +1,18 @@
-/** Faixa em gradiente no topo de cada página (título + subtítulo), como na referência. */
+import { TransitLine } from "@/components/brand/transit-line";
+
+/** Faixa preta no topo de cada página (título + subtítulo), com o remate amarelo da TML. */
 export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="px-4 pt-4 md:px-6">
       <div
-        className="rounded-lg border-l-4 border-brand px-4 py-2.5 text-white shadow-sm"
+        className="flex items-center gap-4 overflow-hidden rounded-lg border-l-4 border-brand px-4 py-2.5 text-white shadow-sm"
         style={{ background: "var(--page-header-gradient)" }}
       >
-        <h1 className="text-base leading-tight font-semibold">{title}</h1>
-        {subtitle && <p className="text-xs text-white/85">{subtitle}</p>}
+        <div className="min-w-0 flex-1">
+          <h1 className="font-heading text-base leading-tight font-semibold">{title}</h1>
+          {subtitle && <p className="text-xs text-white/75">{subtitle}</p>}
+        </div>
+        <TransitLine onDark className="hidden w-28 shrink-0 sm:flex" />
       </div>
     </div>
   );

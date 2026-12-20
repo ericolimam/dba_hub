@@ -18,6 +18,10 @@ export class VendorService {
     return this.repository.list(params);
   }
 
+  options() {
+    return this.repository.options();
+  }
+
   async get(id: string) {
     const vendor = await this.repository.findById(id);
     if (!vendor) throw Errors.notFound("VENDOR_NOT_FOUND");
@@ -49,6 +53,16 @@ export class VendorService {
     await this.repository.delete(id);
     await this.images.release(vendor.logoId, null);
     await this.audit.deleted(actor, MODULE, vendor, vendor.name);
+  }
+
+  /**
+   * Fornecedor escolhido noutro cadastro (SO, SGBD): tem de existir e, se mudou, estar ativo
+   * (um registo antigo com um fornecedor entretanto inativado continua editável).
+   */
+  async assertSelectable(id: string, previousId?: string | null) {
+    const vendor = await this.repository.findById(id);
+    if (!vendor) throw Errors.badRequest("VENDOR_NOT_FOUND");
+    if (!vendor.active && id !== previousId) throw Errors.badRequest("VENDOR_INACTIVE");
   }
 
   private async assertNameAvailable(name: string, exceptId?: string) {

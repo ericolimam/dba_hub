@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
   ListIcon,
   PanelRightIcon,
   PlusIcon,
+  RotateCcwIcon,
   SearchIcon,
   SlidersHorizontalIcon,
   SquarePenIcon,
@@ -48,10 +49,16 @@ import { cn } from "@/lib/utils";
 import { ConfirmDialog } from "./confirm-dialog";
 import { groupRows, pageRange } from "./group-rows";
 import type { DataTableColumn, DataTableFilter, SortState, ViewMode } from "./types";
+import { clampWidth, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH, type ColumnWidths } from "./use-column-widths";
+import { useTablePreferences } from "./use-table-preferences";
 
 const PAGE_SIZES = [10, 20, 50, 100];
 /** Referência estável enquanto não há dados (evita recalcular agrupamentos a cada render). */
 const NO_ROWS: never[] = [];
+/** Largura da coluna de ações (w-20) e de uma coluna ainda sem largura quando a tabela já está redimensionada. */
+const ACTIONS_WIDTH = 80;
+const DEFAULT_COLUMN_WIDTH = 160;
+const KEYBOARD_STEP = 16;
 
 interface DataTableProps<T extends { id: string }> {
   /** Endpoint do backend (ex.: "/job-roles"); também é a chave de cache. */
@@ -108,12 +115,20 @@ export function DataTable<T extends { id: string }>({
   const [pageSize, setPageSize] = useState(20);
   const [sort, setSort] = useState<SortState | undefined>(defaultSort);
   const [filterValues, setFilterValues] = useState<Record<string, string>>({});
-  const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [groupBy, setGroupBy] = useState<string | null>(null);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
   const [view, setView] = useState<ViewMode>("list");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<T | null>(null);
+
+  // Larguras das colunas: guardadas por lista; durante o arrasto só mudam em memória.
+  // Colunas ocultas e larguras: preferências do utilizador, guardadas no backend por lista
+  const preferences = useTablePreferences(resource);
+  const { hidden, widths: savedWidths, setWidths: saveWidths } = preferences;
+  const [dragWidths, setDragWidths] = useState<ColumnWidths | null>(null);
+  const headerRefs = useRef(new Map<string, HTMLTableCellElement>());
+  const dragRef = useRef<{ id: string; startX: number; base: ColumnWidths; latest?: ColumnWidths } | null>(null);
+  const widths = dragWidths ?? savedWidths;
 
   const params = {
     limit: pageSize,
@@ -148,7 +163,8 @@ export function DataTable<T extends { id: string }>({
   const total = query.data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const range = pageRange(page, pageSize, total);
-  const visibleColumns = columns.filter((column) => !hidden.has(column.id));
+  // A coluna principal (não ocultável) aparece sempre, mesmo que uma preferência antiga diga o contrário
+  const visibleColumns = columns.filter((column) => column.hideable === false || !hidden.has(column.id));
   // Coluna principal (a que não pode ser ocultada): é o título dos cartões e do painel lateral.
   const primaryColumn = columns.find((column) => column.hideable === false);
   const groupColumn = columns.find((column) => column.id === groupBy && column.groupValue);
@@ -159,6 +175,56 @@ export function DataTable<T extends { id: string }>({
   const hasActions = Boolean(onEdit || canDelete);
   const activeFilterCount = Object.keys(filterValues).length;
   const selected = rows.find((row) => row.id === selectedId) ?? null;
+  // Depois do primeiro redimensionamento, a tabela passa a ter larguras fixas (table-layout: fixed).
+  const resized = visibleColumns.some((column) => widths[column.id] !== undefined);
+  const widthOf = (column: DataTableColumn<T>) => widths[column.id] ?? DEFAULT_COLUMN_WIDTH;
+  const tableWidth = visibleColumns.reduce((sum, column) => sum + widthOf(column), hasActions ? ACTIONS_WIDTH : 0);
+
+  /** Larguras atuais de todas as colunas visíveis (medidas no ecrã quando ainda não foram definidas). */
+  function measuredWidths(): ColumnWidths {
+    const base: ColumnWidths = { ...savedWidths };
+    for (const column of visibleColumns) {
+      const element = headerRefs.current.get(column.id);
+      // Sem aplicar o mínimo: a tabela fica exatamente com a largura que tinha antes.
+      if (base[column.id] === undefined && element) base[column.id] = Math.round(element.getBoundingClientRect().width);
+    }
+    return base;
+  }
+
+  function startResize(column: DataTableColumn<T>, event: React.PointerEvent<HTMLElement>) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { id: column.id, startX: event.clientX, base: measuredWidths() };
+  }
+
+  function moveResize(event: React.PointerEvent<HTMLElement>) {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const start = drag.base[drag.id] ?? DEFAULT_COLUMN_WIDTH;
+    const width = clampWidth(start + event.clientX - drag.startX, Math.min(MIN_COLUMN_WIDTH, start));
+    drag.latest = { ...drag.base, [drag.id]: width };
+    setDragWidths(drag.latest);
+  }
+
+  function endResize() {
+    const drag = dragRef.current;
+    if (!drag) return;
+    dragRef.current = null;
+    // Um clique sem arrastar não fixa as larguras.
+    if (drag.latest) saveWidths(drag.latest);
+    setDragWidths(null);
+  }
+
+  function resizeWithKeyboard(column: DataTableColumn<T>, event: React.KeyboardEvent<HTMLElement>) {
+    const step = event.shiftKey ? KEYBOARD_STEP * 3 : KEYBOARD_STEP;
+    const delta = event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0;
+    if (!delta) return;
+    event.preventDefault();
+    const base = measuredWidths();
+    const start = base[column.id] ?? DEFAULT_COLUMN_WIDTH;
+    saveWidths({ ...base, [column.id]: clampWidth(start + delta, Math.min(MIN_COLUMN_WIDTH, start)) });
+  }
 
   function toggleSort(column: DataTableColumn<T>) {
     if (!column.sortKey) return;
@@ -216,7 +282,7 @@ export function DataTable<T extends { id: string }>({
   const renderRow = (row: T) => (
     <TableRow key={row.id}>
       {visibleColumns.map((column) => (
-        <TableCell key={column.id} className={column.className}>
+        <TableCell key={column.id} className={cn(column.className, resized && "overflow-hidden text-ellipsis")}>
           {column.cell(row)}
         </TableCell>
       ))}
@@ -224,7 +290,8 @@ export function DataTable<T extends { id: string }>({
     </TableRow>
   );
 
-  const emptyOrLoading = query.isPending ? (
+  // Enquanto as preferências não chegam, a lista mostra "a carregar" (não pisca colunas que vão ser ocultadas)
+  const emptyOrLoading = query.isPending || !preferences.ready ? (
     <LoadingRows count={5} />
   ) : query.isError ? (
     <Message tone="error">{errorMessage(query.error)}</Message>
@@ -307,19 +374,26 @@ export function DataTable<T extends { id: string }>({
                     <DropdownMenuCheckboxItem
                       key={column.id}
                       checked={!hidden.has(column.id)}
-                      onCheckedChange={(checked) =>
-                        setHidden((current) => {
-                          const next = new Set(current);
-                          if (checked) next.delete(column.id);
-                          else next.add(column.id);
-                          return next;
-                        })
-                      }
+                      onCheckedChange={(checked) => {
+                        const next = new Set(hidden);
+                        if (checked) next.delete(column.id);
+                        else next.add(column.id);
+                        preferences.setHidden(next);
+                      }}
                     >
                       {column.header}
                     </DropdownMenuCheckboxItem>
                   ))}
               </DropdownMenuGroup>
+              {Object.keys(savedWidths).length > 0 && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => saveWidths(null)}>
+                    <RotateCcwIcon />
+                    {t("table.resetWidths")}
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -380,27 +454,45 @@ export function DataTable<T extends { id: string }>({
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-            <Table>
+            <Table
+              className={cn(resized && "table-fixed")}
+              style={resized ? { width: tableWidth, minWidth: tableWidth } : undefined}
+            >
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   {visibleColumns.map((column) => (
-                    <TableHead key={column.id} className={cn("text-xs", column.className)}>
+                    <TableHead
+                      key={column.id}
+                      ref={(element) => {
+                        if (element) headerRefs.current.set(column.id, element);
+                        else headerRefs.current.delete(column.id);
+                      }}
+                      className={cn("relative text-xs", column.className, resized && "overflow-hidden text-ellipsis")}
+                      style={resized ? { width: widthOf(column) } : undefined}
+                    >
                       {column.sortKey ? (
                         <button
                           type="button"
                           onClick={() => toggleSort(column)}
-                          className="inline-flex items-center gap-1 font-medium hover:text-foreground"
+                          className="inline-flex max-w-full items-center gap-1 font-medium hover:text-foreground"
                           aria-label={t("table.sortBy", { column: column.header })}
                         >
-                          {column.header}
+                          <span className="truncate">{column.header}</span>
                           <SortIcon state={sort?.key === column.sortKey ? sort.order : undefined} />
                         </button>
                       ) : (
                         column.header
                       )}
+                      <ColumnResizer
+                        label={t("table.resizeColumn", { column: column.header })}
+                        onPointerDown={(event) => startResize(column, event)}
+                        onPointerMove={moveResize}
+                        onPointerUp={endResize}
+                        onKeyDown={(event) => resizeWithKeyboard(column, event)}
+                      />
                     </TableHead>
                   ))}
-                  {hasActions && <TableHead className="w-20 text-right text-xs">{t("common.actions")}</TableHead>}
+                  {hasActions && <TableHead className="w-20 text-right text-xs" style={resized ? { width: ACTIONS_WIDTH } : undefined}>{t("common.actions")}</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -569,6 +661,55 @@ export function DataTable<T extends { id: string }>({
         pending={remove.isPending}
         onConfirm={() => toDelete && remove.mutate(toDelete)}
       />
+    </div>
+  );
+}
+
+/** Pega na margem direita do cabeçalho: arrastar com o rato ou usar as setas esquerda/direita (Shift: passo maior). */
+function ColumnResizer({
+  label,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onKeyDown,
+}: {
+  label: string;
+  onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => void;
+  onPointerMove: (event: React.PointerEvent<HTMLDivElement>) => void;
+  onPointerUp: () => void;
+  onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => void;
+}) {
+  // Largura atual do cabeçalho, medida no ecrã (aria-valuenow é obrigatório num separador com foco).
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const header = ref.current?.parentElement;
+    if (!header) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.borderBoxSize[0]?.inlineSize ?? 0)));
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={label}
+      aria-valuenow={width}
+      aria-valuemin={MIN_COLUMN_WIDTH}
+      aria-valuemax={MAX_COLUMN_WIDTH}
+      tabIndex={0}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onLostPointerCapture={onPointerUp}
+      onKeyDown={onKeyDown}
+      onClick={(event) => event.stopPropagation()}
+      className="group/resizer absolute inset-y-0 right-0 z-10 flex w-2 cursor-col-resize touch-none justify-center select-none focus-visible:outline-none"
+    >
+      <span className="my-2 w-px bg-border transition-colors group-hover/resizer:w-0.5 group-hover/resizer:bg-primary group-focus-visible/resizer:w-0.5 group-focus-visible/resizer:bg-primary" />
     </div>
   );
 }

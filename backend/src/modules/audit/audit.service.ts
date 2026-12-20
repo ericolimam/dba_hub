@@ -1,6 +1,6 @@
 import type { ModuleKey } from "../../shared/modules.js";
 import type { Actor } from "../auth/auth.service.js";
-import type { AuditRepository } from "./audit.repository.js";
+import type { AuditListParams, AuditRepository } from "./audit.repository.js";
 
 /** Campos que nunca ficam no registo de auditoria. */
 const SENSITIVE_FIELDS = new Set(["passwordHash", "password", "data"]);
@@ -35,6 +35,14 @@ export function diff(before: Record<string, unknown> | null, after: Record<strin
  */
 export class AuditService {
   constructor(private readonly repository: AuditRepository) {}
+
+  list(params: AuditListParams) {
+    return this.repository.list(params);
+  }
+
+  users() {
+    return this.repository.users();
+  }
 
   async created(actor: Actor, module: ModuleKey, entity: { id: string }, label: string) {
     await this.repository.record({
@@ -71,6 +79,19 @@ export class AuditService {
       entityId: entity.id,
       entityLabel: label,
       before: snapshot(entity),
+    });
+  }
+
+  /** Alteração de password: regista só que mudou (nunca o valor). */
+  async passwordChanged(actor: Actor, module: ModuleKey, entity: { id: string }, label: string) {
+    await this.repository.record({
+      userId: actor.userId,
+      userName: actor.name,
+      module,
+      action: "UPDATE",
+      entityId: entity.id,
+      entityLabel: label,
+      after: { passwordChanged: true },
     });
   }
 

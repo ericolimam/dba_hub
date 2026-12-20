@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import type { ListParams, Paginated } from "../../lib/pagination.js";
+import type { CatalogOption } from "../../lib/options.js";
 
 export interface Vendor {
   id: string;
@@ -23,6 +24,8 @@ export interface VendorInput {
 
 export interface VendorRepository {
   list(params: ListParams<VendorSort>): Promise<Paginated<Vendor>>;
+  /** Todos os fornecedores (id, nome, logótipo, estado), para selects. */
+  options(): Promise<CatalogOption[]>;
   findById(id: string): Promise<Vendor | null>;
   /** Comparação sem distinção de maiúsculas/minúsculas. */
   findByName(name: string): Promise<Vendor | null>;
@@ -43,6 +46,8 @@ const select = {
   createdBy: { select: { id: true, name: true } },
 } as const;
 
+const optionSelect = { id: true, name: true, logoId: true, active: true } as const;
+
 export class PrismaVendorRepository implements VendorRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
@@ -62,6 +67,10 @@ export class PrismaVendorRepository implements VendorRepository {
       }),
     ]);
     return { data, total };
+  }
+
+  options() {
+    return this.prisma.vendor.findMany({ select: optionSelect, orderBy: { name: "asc" } });
   }
 
   findById(id: string) {

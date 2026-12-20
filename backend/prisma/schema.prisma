@@ -117,10 +117,26 @@ model User {
   createdDatabases        Database[]            @relation("DatabaseCreatedBy")
   createdDbmsVersions     DatabaseDbmsVersion[] @relation("DbmsVersionCreatedBy")
   createdOsVersions       DatabaseOsVersion[]   @relation("OsVersionCreatedBy")
+  createdHostedDatabases  HostedDatabase[]      @relation("HostedDatabaseCreatedBy")
   auditLogs               AuditLog[]
+  preferences             UserPreference[]
 
   @@index([profileId])
   @@map("users")
+}
+
+/// Preferências da interface de cada utilizador (ex.: colunas visíveis e larguras de cada lista).
+/// Valor em JSON por chave; não regista auditoria (não são dados do catálogo).
+model UserPreference {
+  userId    String   @map("user_id") @db.Uuid
+  key       String   @db.VarChar(100)
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, key])
+  @@map("user_preferences")
 }
 
 /// Registo de todas as ações dos utilizadores, por módulo.
@@ -275,17 +291,20 @@ model Database {
   serverId    String   @map("server_id") @db.Uuid
   dbmsId      String   @map("dbms_id") @db.Uuid
   description String?
+  /// Banco de dados de backup (ex.: réplica ou servidor de cópias)
+  isBackup    Boolean  @default(false) @map("is_backup")
   active      Boolean  @default(true)
   createdAt   DateTime @default(now()) @map("created_at")
   createdById String?  @map("created_by_id") @db.Uuid
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  server       Server                @relation(fields: [serverId], references: [id], onDelete: Restrict)
-  dbms         Dbms                  @relation(fields: [dbmsId], references: [id], onDelete: Restrict)
-  createdBy    User?                 @relation("DatabaseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  dbmsVersions DatabaseDbmsVersion[]
-  osVersions   DatabaseOsVersion[]
-  services     DatabaseService[]
+  server          Server                @relation(fields: [serverId], references: [id], onDelete: Restrict)
+  dbms            Dbms                  @relation(fields: [dbmsId], references: [id], onDelete: Restrict)
+  createdBy       User?                 @relation("DatabaseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  dbmsVersions    DatabaseDbmsVersion[]
+  osVersions      DatabaseOsVersion[]
+  services        DatabaseService[]
+  hostedDatabases HostedDatabase[]
 
   @@unique([serverId, name])
   @@index([dbmsId])
@@ -328,6 +347,22 @@ model DatabaseOsVersion {
 
   @@index([databaseId])
   @@map("database_os_versions")
+}
+
+/// Bases de dados existentes no banco de dados (instância) de um servidor, registadas pelo utilizador.
+model HostedDatabase {
+  id          String   @id @default(uuid()) @db.Uuid
+  databaseId  String   @map("database_id") @db.Uuid
+  name        String
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById String?  @map("created_by_id") @db.Uuid
+
+  database  Database @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+  createdBy User?    @relation("HostedDatabaseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([databaseId, name])
+  @@map("hosted_databases")
 }
 
 /// Serviços associados a um banco de dados.

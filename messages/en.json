@@ -31,13 +31,18 @@
     "replaceImage": "Replace",
     "removeImage": "Remove",
     "uploading": "Uploading...",
-    "imageHint": "PNG, JPG, WEBP or GIF up to 2 MB."
+    "imageHint": "PNG, JPG, WEBP or GIF up to 2 MB.",
+    "description": "Description",
+    "details": "Details",
+    "never": "Never",
+    "noneOption": "(none)"
   },
   "nav": {
     "dashboard": "Dashboard",
     "catalog": "Catalog",
     "databases": "Databases",
     "servers": "Servers",
+    "infrastructure": "Infrastructure",
     "registry": "Registry",
     "environments": "Environments",
     "operatingSystems": "Operating systems",
@@ -47,7 +52,10 @@
     "admin": "Administration",
     "users": "Users",
     "profiles": "Access profiles",
-    "audit": "Audit"
+    "audit": "Audit",
+    "docs": "Documentation",
+    "architecture": "Architecture",
+    "api": "API"
   },
   "table": {
     "columns": "Choose columns",
@@ -64,7 +72,9 @@
     "showing": "Showing {from}-{to} of {total}",
     "perPage": "Per page:",
     "previous": "Previous page",
-    "next": "Next page"
+    "next": "Next page",
+    "resizeColumn": "Resize column {column}",
+    "resetWidths": "Reset column widths"
   },
   "confirm": {
     "deleteTitle": "Delete record",
@@ -72,7 +82,12 @@
   },
   "validation": {
     "required": "This field is required.",
-    "maxLength": "Maximum {max} characters."
+    "maxLength": "Maximum {max} characters.",
+    "minLength": "Minimum of {min} characters.",
+    "email": "Invalid email.",
+    "color": "Invalid color (use #rrggbb).",
+    "ipAddress": "Invalid IP address.",
+    "integerRange": "Enter a whole number between {min} and {max}."
   },
   "pages": {
     "dashboard": {
@@ -84,22 +99,168 @@
       "online": "online",
       "offline": "offline",
       "up": "connected",
-      "down": "unavailable"
+      "down": "unavailable",
+      "databases": "Databases",
+      "hostedDatabases": "Hosted databases",
+      "hostedDetail": "Recorded in the active databases",
+      "servers": "Servers",
+      "cores": "Total cores",
+      "coresDetail": "CPUs × cores per socket of the active servers",
+      "dbmsInUse": "{count, plural, =0 {No DBMS in use} one {# DBMS in use} other {# DBMS in use}}",
+      "infraSplit": "{cloud} cloud · {onPrem} on-premises",
+      "byEnvironment": "Databases by environment",
+      "byEnvironmentHint": "The environment comes from each database's server.",
+      "byDbms": "Databases by DBMS",
+      "dbmsVersions": "DBMS versions in use",
+      "dbmsVersionsHint": "Version marked as current in each database's history.",
+      "noVersion": "no version recorded",
+      "byOperatingSystem": "Servers by operating system",
+      "byOperatingSystemHint": "Operating system and version of each active server.",
+      "databasesCount": "{count, plural, =0 {no databases} one {# database} other {# databases}}",
+      "serversCount": "{count, plural, =0 {no servers} one {# server} other {# servers}}",
+      "others": "{count, plural, =0 {Others} other {Others (#)}}",
+      "empty": "There are no active databases yet.",
+      "emptyServers": "There are no active servers yet.",
+      "category": "Category",
+      "share": "Share",
+      "total": "Total",
+      "noAccess": "Your profile has no access to databases or servers."
     },
     "databases": {
-      "subtitle": "Databases catalogued in the infrastructure"
+      "subtitle": "Databases catalogued in the infrastructure",
+      "name": "Database",
+      "server": "Server",
+      "environment": "Environment",
+      "dbms": "DBMS",
+      "currentDbmsVersion": "DBMS version",
+      "currentOperatingSystem": "Current OS",
+      "services": "Services",
+      "new": "New database",
+      "edit": "Edit database",
+      "selectServer": "Select the server",
+      "selectDbms": "Select the DBMS",
+      "environmentHint": "Inherited from the selected server.",
+      "historyAfterCreate": "After saving, you can record the databases, the version history and the linked services.",
+      "tabs": {
+        "details": "Details",
+        "hostedDatabases": "Databases",
+        "dbmsVersions": "DBMS versions",
+        "osVersions": "OS versions",
+        "services": "Services"
+      },
+      "history": {
+        "dbmsHint": "DBMS version history. The one marked as current is shown in the database list.",
+        "osHint": "History of the operating systems the database has run on.",
+        "servicesHint": "Services linked to this database.",
+        "version": "Version",
+        "versionPlaceholder": "E.g. 16.0.4135.4",
+        "operatingSystem": "Operating system",
+        "appliedAt": "Applied on",
+        "notes": "Notes",
+        "current": "Current",
+        "markCurrent": "Mark as current",
+        "add": "Add version",
+        "newEntry": "New version",
+        "editEntry": "Edit version",
+        "empty": "No records.",
+        "currentLocked": "The current version changes when you mark another one as current.",
+        "deleteCurrent": "This was the current version: the most recent remaining one becomes current.",
+        "service": "Service",
+        "selectService": "Select the service",
+        "addService": "Link service",
+        "linkedAt": "Linked on",
+        "unlink": "Remove",
+        "unlinkTitle": "Remove service",
+        "unlinkDescription": "Remove the service \"{name}\" from this database?"
+      },
+      "hostedDatabases": "Databases",
+      "hosted": {
+        "hint": "Databases that exist in this instance on server {server}.",
+        "add": "Add database",
+        "name": "Database name",
+        "filter": "Filter databases...",
+        "total": "{count, plural, =0 {No databases} one {# database} other {# databases}}",
+        "keepOpen": "After saving, the editor stays open so you can add the next one.",
+        "popupTitle": "Hosted databases",
+        "popupEmpty": "No databases recorded yet.",
+        "popupLabel": "{count, plural, =0 {0 databases} one {# database} other {# databases}} in {name}"
+      },
+      "backup": "Backup",
+      "backupDescription": "Backup database (for example, a replica or a standby copy).",
+      "backupYes": "Yes",
+      "backupNo": "No"
     },
     "servers": {
-      "subtitle": "Servers hosting the databases"
+      "subtitle": "Servers hosting the databases",
+      "name": "Server",
+      "ipAddress": "IP address",
+      "environment": "Environment",
+      "operatingSystem": "Operating system",
+      "cpuCount": "CPUs",
+      "coresPerSocket": "Cores per socket",
+      "totalCores": "Total cores",
+      "infraType": "Infrastructure",
+      "infra": {
+        "CLOUD": "Cloud",
+        "ON_PREM": "On-premises"
+      },
+      "databaseCount": "Databases",
+      "new": "New server",
+      "edit": "Edit server",
+      "selectEnvironment": "Select the environment",
+      "selectOperatingSystem": "Select the operating system",
+      "totalCoresHint": "{cpus} × {cores} = {total} cores in total"
+    },
+    "infrastructure": {
+      "subtitle": "Servers of each service, grouped by environment",
+      "service": "Service",
+      "servicePlaceholder": "Search a service…",
+      "noServices": "No services found.",
+      "clear": "Clear service",
+      "openList": "Open service list",
+      "chooseService": "Choose a service to see the diagram of the servers where it is installed.",
+      "empty": "This service has no active databases.",
+      "exportPdf": "Export PDF",
+      "exporting": "Generating PDF…",
+      "diagramLabel": "Infrastructure diagram of the {service} service",
+      "summary": "{environments, plural, =0 {no environments} one {# environment} other {# environments}} · {servers, plural, =0 {no servers} one {# server} other {# servers}} · {databases, plural, =0 {no databases} one {# database} other {# databases}} · {hosted, plural, =0 {no hosted databases} one {# hosted database} other {# hosted databases}}",
+      "serversCount": "{count, plural, =0 {no servers} one {# server} other {# servers}}",
+      "hostedCount": "{count, plural, =0 {No hosted databases} one {# hosted database} other {# hosted databases}}",
+      "os": "OS",
+      "dbms": "DBMS",
+      "hostedTitle": "Hosted databases",
+      "hostedEmpty": "No hosted databases recorded for this service on this server.",
+      "pdf": {
+        "generated": "Generated on {date} by {user}",
+        "continued": "continued",
+        "page": "Page {page} of {pages}",
+        "more": "(+{count})"
+      }
     },
     "environments": {
-      "subtitle": "Infrastructure environments (production, staging...)"
+      "subtitle": "Infrastructure environments (production, staging...)",
+      "name": "Environment",
+      "color": "Color",
+      "new": "New environment",
+      "edit": "Edit environment",
+      "preview": "Preview"
     },
     "operatingSystems": {
-      "subtitle": "Operating systems and versions"
+      "subtitle": "Operating systems and versions",
+      "name": "Operating system",
+      "version": "Version",
+      "vendor": "Vendor",
+      "selectVendor": "Select a vendor",
+      "new": "New operating system",
+      "edit": "Edit operating system"
     },
     "dbms": {
-      "subtitle": "Database management systems"
+      "subtitle": "Database management systems",
+      "name": "DBMS",
+      "vendor": "Vendor",
+      "noVendor": "No vendor",
+      "new": "New DBMS",
+      "edit": "Edit DBMS"
     },
     "vendors": {
       "subtitle": "Software vendors",
@@ -108,16 +269,109 @@
       "edit": "Edit vendor"
     },
     "services": {
-      "subtitle": "Services that can be linked to databases"
+      "subtitle": "Services that can be linked to databases",
+      "name": "Service",
+      "new": "New service",
+      "edit": "Edit service"
     },
     "users": {
-      "subtitle": "Users with access to the system"
+      "subtitle": "Users with access to the system",
+      "new": "New user",
+      "edit": "Edit user",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "photo": "Photo",
+      "profile": "Access profile",
+      "selectProfile": "Select a profile",
+      "password": "Password",
+      "newPassword": "New password",
+      "passwordHint": "Leave blank to keep the current password.",
+      "lastLogin": "Last login"
     },
     "profiles": {
-      "subtitle": "Access permissions per module"
+      "subtitle": "Access permissions per module",
+      "new": "New profile",
+      "edit": "Edit profile",
+      "permissions": "Permissions",
+      "users": "Users",
+      "userCount": "{count, plural, =0 {No users} one {# user} other {# users}}",
+      "moduleCount": "{count, plural, =0 {No access} one {# module} other {# modules}}",
+      "fullAccess": "Full access",
+      "systemHint": "System profile: always has full access to every module and cannot be deleted.",
+      "noPermissionsHint": "Without permissions, users with this profile only see the dashboard.",
+      "impliedViewHint": "Create, edit or delete also grant view access."
     },
     "audit": {
-      "subtitle": "Log of user actions"
+      "subtitle": "Log of user actions",
+      "occurredAt": "Date/time",
+      "user": "User",
+      "action": "Action",
+      "module": "Module",
+      "entity": "Record",
+      "period": "Period",
+      "details": "Action details",
+      "field": "Field",
+      "before": "Before",
+      "after": "After",
+      "noChanges": "No change data.",
+      "passwordChanged": "Password changed",
+      "permissionsOf": "Permissions: {module}",
+      "periods": {
+        "24h": "Last 24 hours",
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days"
+      },
+      "actions": {
+        "CREATE": "Create",
+        "UPDATE": "Update",
+        "DELETE": "Delete",
+        "LOGIN": "Login"
+      },
+      "fields": {
+        "id": "Id",
+        "name": "Name",
+        "description": "Description",
+        "email": "Email",
+        "phone": "Phone",
+        "photoId": "Photo",
+        "logoId": "Logo",
+        "profileId": "Profile (id)",
+        "profile": "Profile",
+        "isSystem": "System profile",
+        "active": "Status",
+        "lastLoginAt": "Last login",
+        "createdAt": "Created at",
+        "createdBy": "Created by",
+        "passwordChanged": "Password",
+        "ipAddress": "IP address",
+        "environment": "Environment",
+        "environmentId": "Environment (id)",
+        "operatingSystem": "Operating system",
+        "operatingSystemId": "Operating system (id)",
+        "cpuCount": "CPUs",
+        "coresPerSocket": "Cores per socket",
+        "infraType": "Infrastructure",
+        "databaseCount": "Databases",
+        "server": "Server",
+        "serverId": "Server (id)",
+        "dbms": "DBMS",
+        "dbmsId": "DBMS (id)",
+        "version": "Version",
+        "appliedAt": "Applied on",
+        "notes": "Notes",
+        "isCurrent": "Current",
+        "service": "Service",
+        "services": "Services",
+        "currentDbmsVersion": "DBMS version",
+        "currentOperatingSystem": "Current OS",
+        "color": "Colour",
+        "vendor": "Vendor",
+        "vendorId": "Vendor (id)",
+        "databaseId": "Database (id)",
+        "isBackup": "Backup"
+      }
     },
     "admin": {
       "subtitle": "Manage users, profiles and audit"
@@ -129,6 +383,19 @@
     "forbidden": {
       "title": "Access denied",
       "description": "Your profile is not allowed to access this module."
+    },
+    "myProfile": {
+      "title": "My profile",
+      "subtitle": "Your details and password",
+      "details": "Personal details",
+      "saved": "Details updated.",
+      "photoUpdated": "Photo updated.",
+      "changePassword": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "passwordsDontMatch": "Passwords do not match.",
+      "passwordChanged": "Password changed."
     }
   },
   "topbar": {
@@ -138,10 +405,11 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System",
-    "settings": "Administration"
+    "settings": "Technical documentation"
   },
   "userMenu": {
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "myProfile": "My profile"
   },
   "login": {
     "title": "Sign in",
@@ -150,7 +418,10 @@
     "password": "Password",
     "submit": "Sign in",
     "submitting": "Signing in...",
-    "expired": "Your session has ended. Please sign in again."
+    "expired": "Your session has ended. Please sign in again.",
+    "tmlAlt": "Transportes Metropolitanos de Lisboa",
+    "emblemAlt": "TML DBA team emblem",
+    "footer": "DBA team · Transportes Metropolitanos de Lisboa"
   },
   "errors": {
     "generic": "An unexpected error occurred. Please try again.",
@@ -174,6 +445,513 @@
     "FILE_REQUIRED": "Please select a file.",
     "FILE_EMPTY": "The file is empty.",
     "FILE_TOO_LARGE": "The image exceeds 2 MB.",
-    "FILE_TYPE_NOT_ALLOWED": "Unsupported format. Use PNG, JPG, WEBP or GIF."
+    "FILE_TYPE_NOT_ALLOWED": "Unsupported format. Use PNG, JPG, WEBP or GIF.",
+    "PROFILE_NOT_FOUND": "Access profile not found.",
+    "PROFILE_INACTIVE": "The access profile is inactive.",
+    "PROFILE_NAME_TAKEN": "A profile with this name already exists.",
+    "PROFILE_IN_USE": "The profile has users. Deactivate it or change the users' profile before deleting it.",
+    "PROFILE_SYSTEM_LOCKED": "The system profile always has full access and cannot be deactivated or deleted.",
+    "PROFILE_SELF_LOCKOUT": "You cannot remove the permission to edit profiles from your own profile, or deactivate it.",
+    "USER_NOT_FOUND": "User not found.",
+    "USER_EMAIL_TAKEN": "A user with this email already exists.",
+    "USER_IN_USE": "The user has recorded activity. Deactivate it instead of deleting it.",
+    "USER_SELF_LOCKOUT": "You cannot deactivate, delete or change the profile of your own user.",
+    "LAST_ADMIN": "There must be at least one active Administrator.",
+    "INVALID_CURRENT_PASSWORD": "The current password is incorrect.",
+    "VENDOR_INACTIVE": "The vendor is inactive.",
+    "ENVIRONMENT_NOT_FOUND": "Environment not found.",
+    "ENVIRONMENT_NAME_TAKEN": "An environment with this name already exists.",
+    "ENVIRONMENT_IN_USE": "The environment has servers. Deactivate it instead of deleting it.",
+    "SERVICE_NOT_FOUND": "Service not found.",
+    "SERVICE_NAME_TAKEN": "A service with this name already exists.",
+    "SERVICE_IN_USE": "The service is linked to databases. Deactivate it instead of deleting it.",
+    "OPERATING_SYSTEM_NOT_FOUND": "Operating system not found.",
+    "OPERATING_SYSTEM_TAKEN": "This operating system with this version already exists.",
+    "OPERATING_SYSTEM_IN_USE": "The operating system is used by servers or databases. Deactivate it instead of deleting it.",
+    "DBMS_NOT_FOUND": "DBMS not found.",
+    "DBMS_NAME_TAKEN": "A DBMS with this name already exists.",
+    "DBMS_IN_USE": "The DBMS has databases. Deactivate it instead of deleting it.",
+    "SERVER_NOT_FOUND": "The server does not exist.",
+    "SERVER_NAME_TAKEN": "A server with this name already exists.",
+    "SERVER_IN_USE": "The server has databases. Deactivate it instead of deleting it.",
+    "SERVER_INACTIVE": "The server is inactive and cannot be selected.",
+    "ENVIRONMENT_INACTIVE": "The environment is inactive and cannot be selected.",
+    "OPERATING_SYSTEM_INACTIVE": "The operating system is inactive and cannot be selected.",
+    "DBMS_INACTIVE": "The DBMS is inactive and cannot be selected.",
+    "SERVICE_INACTIVE": "The service is inactive and cannot be selected.",
+    "DATABASE_NOT_FOUND": "The database does not exist.",
+    "DATABASE_NAME_TAKEN": "A database with this name already exists on this server.",
+    "DBMS_VERSION_NOT_FOUND": "The DBMS version does not exist.",
+    "OS_VERSION_NOT_FOUND": "The OS version does not exist.",
+    "CURRENT_VERSION_REQUIRED": "Mark another version as current instead of unmarking this one.",
+    "DATABASE_SERVICE_EXISTS": "This service is already linked to the database.",
+    "DATABASE_SERVICE_NOT_FOUND": "The service is not linked to this database.",
+    "HOSTED_DATABASE_NAME_TAKEN": "A database with this name already exists in this instance.",
+    "HOSTED_DATABASE_NOT_FOUND": "The database does not exist.",
+    "PREFERENCE_LIMIT_REACHED": "You have reached the maximum number of saved preferences."
+  },
+  "modules": {
+    "environments": "Environments",
+    "servers": "Servers",
+    "operatingSystems": "Operating systems",
+    "vendors": "Vendors",
+    "dbms": "DBMS",
+    "services": "Services",
+    "databases": "Databases",
+    "infrastructure": "Infrastructure",
+    "users": "Users",
+    "profiles": "Access profiles",
+    "audit": "Audit",
+    "auth": "Authentication"
+  },
+  "permissions": {
+    "module": "Module",
+    "view": "View",
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete",
+    "toggleModule": "All actions in {module}",
+    "toggleAction": "{action} in all modules",
+    "notApplicable": "Not applicable to this module"
+  },
+  "docs": {
+    "unavailable": "The documentation could not be loaded: the API did not respond.",
+    "architecture": {
+      "title": "DBA Hub architecture",
+      "subtitle": "Technologies, structure and how the application works",
+      "contents": "Contents",
+      "export": "Export PDF",
+      "pdf": {
+        "generated": "Generated on {date} by {user}",
+        "page": "Page {page} of {pages}",
+        "error": "The PDF could not be generated."
+      },
+      "overview": {
+        "title": "Overview",
+        "p1": "DBA Hub brings together the information and resources of the DBA team at Transportes Metropolitanos de Lisboa: the catalogue of databases and servers, the supporting records (environments, operating systems, DBMS, vendors and services), the infrastructure diagram per service and a dashboard, with access profiles and an audit log.",
+        "p2": "The application has two parts: the Next.js frontend, the only service exposed to users, and the Fastify API, which only listens on the server itself. The browser only talks to Next.js, Next.js calls the API, and only the API accesses PostgreSQL.",
+        "flow": {
+          "browser": "Browser",
+          "browserDetail": "React interface in PT, EN and ES, with light and dark themes",
+          "nextDetail": "Port 3000. Pages, session (Auth.js) and the `/api/proxy` proxy",
+          "apiDetail": "Port 3333, on 127.0.0.1 only. Validation, permissions and audit",
+          "databaseDetail": "Prisma {prisma}. All data, including images"
+        }
+      },
+      "stack": {
+        "title": "Technologies",
+        "intro": "Versions are read from the package.json files of this installation. The backend runs on Node.js {node}.",
+        "layer": "Layer",
+        "technology": "Technology",
+        "version": "Version",
+        "purpose": "Used for",
+        "layers": {
+          "frontend": "Frontend",
+          "backend": "Backend",
+          "quality": "Quality"
+        },
+        "purposes": {
+          "next": "React framework: pages (App Router), Server Components, authentication and the API proxy",
+          "react": "User interface library",
+          "nextAuth": "Sign-in with credentials and an 8-hour JWT session",
+          "baseUi": "Accessible components in the shadcn base-nova style: menus, dialogs, selection lists, tabs",
+          "tailwind": "Styles (utility CSS) and light and dark themes",
+          "reactQuery": "API requests, caching and data refresh in the browser",
+          "reactHookForm": "Forms, with zod validation",
+          "nextIntl": "PT, EN and ES translations and date and number formatting",
+          "nextThemes": "Theme choice (light, dark or system)",
+          "lucide": "Icons",
+          "jspdf": "PDF export in the browser (infrastructure and this document)",
+          "sonner": "Notifications",
+          "dateFns": "Dates",
+          "fastify": "API HTTP server",
+          "zod": "Validation of requests (backend) and forms (frontend)",
+          "zodProvider": "Connects zod schemas to Fastify routes (validation and types) and generates the API documentation",
+          "prisma": "PostgreSQL access, migrations and types generated from the schema",
+          "helmet": "HTTP security headers",
+          "rateLimit": "Sign-in attempt limit",
+          "multipart": "Image uploads",
+          "tsx": "Runs TypeScript in development, with automatic reload",
+          "typescript": "Static typing across the codebase (strict mode)",
+          "vitest": "Unit and API tests (with in-memory repositories)",
+          "playwright": "End-to-end tests in Microsoft Edge",
+          "axe": "Automatic accessibility checks (WCAG 2.1 AA)",
+          "testingLibrary": "React component tests",
+          "eslint": "Static code analysis",
+          "prettier": "Code formatting",
+          "concurrently": "Starts the frontend and the backend with a single command"
+        }
+      },
+      "structure": {
+        "title": "Repository structure",
+        "intro": "Monorepo: the frontend is at the root and the API in `backend/`, each with its own package.json.",
+        "tree": {
+          "src": "Frontend (Next.js, App Router)",
+          "appPages": "Authenticated pages, one folder per module",
+          "appApi": "Auth.js and the authenticated API proxy",
+          "components": "Components (ui/ = shadcn base-nova)",
+          "lib": "API client, permissions and utilities",
+          "i18n": "Language configuration",
+          "messages": "Translations: pt.json, en.json and es.json",
+          "e2e": "Playwright tests (flows and accessibility)",
+          "backend": "Fastify API",
+          "modules": "repository, in-memory, service and routes",
+          "plugins": "Authentication and error handling",
+          "shared": "Modules and permissions",
+          "prisma": "schema.prisma, migrations and seed",
+          "scripts": "backup.ps1 and restore.ps1",
+          "docs": "INSTALL.md and SPRINTS.md"
+        }
+      },
+      "frontend": {
+        "title": "Frontend (Next.js)",
+        "items": {
+          "1": "Next.js with the App Router: Server Components read the session and prepare the page; interactive components fetch data with TanStack Query through `/api/proxy`.",
+          "2": "Interface built with shadcn/ui (base-nova style on Base UI) and Tailwind CSS 4, with the TML visual identity, Lucide icons and light and dark themes.",
+          "3": "Forms with React Hook Form and zod. API errors arrive as stable codes and are translated in the interface.",
+          "4": "Every list uses the same component: search, filters, sorting, pagination, grouping, list, card or side-panel views, resizable columns and a column choice saved per user.",
+          "5": "The dashboard and the infrastructure diagram are drawn with custom SVG, without a chart library; PDF export runs in the browser with jsPDF.",
+          "6": "Languages with next-intl (PT, EN and ES); the chosen language is kept in a cookie."
+        }
+      },
+      "backend": {
+        "title": "API (Fastify)",
+        "items": {
+          "1": "Fastify 5 in TypeScript (ES modules). Every request is validated with zod before it reaches the service.",
+          "2": "One folder per module in `src/modules/'<'module>`: `repository` (interface and Prisma implementation), `in-memory` (for tests), `service` (business rules) and `routes`.",
+          "3": "Errors are `AppError` with a stable code; the response is always `'{ error: { code, message } }'`.",
+          "4": "Lists return `'{ data, total }'` and accept `limit`, `offset`, `q`, `sort`, `order` and `active`.",
+          "5": "Logical deletion: a record in use is not deleted; it is deactivated and stays in the history.",
+          "6": "Images (logos and photos) are stored in the database, in the `images` table (bytea), and served by the API itself.",
+          "7": "Security: HTTP headers with helmet, a sign-in attempt limit and request bodies limited to 1 MB."
+        },
+        "routes": "The API has {count} operations, all described in the API documentation (gear icon › API)."
+      },
+      "security": {
+        "title": "Authentication, permissions and audit",
+        "permissions": "Permissions",
+        "items": {
+          "1": "Sign-in with Auth.js v5 (credentials). The API checks the password, stored as a scrypt hash. The session is a JWT that lasts 8 hours.",
+          "2": "The browser never calls the API directly. The Next.js `/api/proxy` proxy reads the session and signs the `X-Internal-Token` header (HMAC-SHA256, valid for 60 seconds) with the user id.",
+          "3": "The API checks the token on every request (except `/health`) and loads the user and their permissions from the database.",
+          "4": "Permissions per module (view, create, edit and delete), granted through access profiles. The system administrator profile has all of them.",
+          "5": "Audit: every write to the records is logged with the user, the module, the action and the values before and after. Sign-ins are logged too.",
+          "6": "Secrets are kept only in the server `.env` files, outside the repository."
+        }
+      },
+      "data": {
+        "title": "Data model",
+        "intro": "PostgreSQL 16 accessed through Prisma; the schema and migrations are in `backend/prisma`. No multi-tenancy. There are {count} tables:",
+        "table": "Table",
+        "description": "Description",
+        "columns": "Columns",
+        "enum": "Enumeration",
+        "values": "Values",
+        "models": {
+          "Image": "Images (logos and photos), stored as bytea",
+          "Profile": "Access profiles",
+          "ProfilePermission": "Permissions of each profile per module (view, create, edit, delete)",
+          "User": "Users",
+          "UserPreference": "Interface preferences of each user (list columns)",
+          "AuditLog": "Log of user actions, per module",
+          "Environment": "Environments (e.g. Production, Test), with their colour",
+          "Vendor": "Vendors",
+          "OperatingSystem": "Operating systems (name and version)",
+          "Dbms": "DBMS (e.g. PostgreSQL, SQL Server, Oracle Database)",
+          "Service": "Services that can be linked to databases",
+          "Server": "Servers: IP, environment, operating system, CPU and infrastructure type",
+          "Database": "Catalogued databases; the environment comes from the server",
+          "DatabaseDbmsVersion": "DBMS version history of each database",
+          "DatabaseOsVersion": "Operating system version history of each database",
+          "HostedDatabase": "Databases that exist in each database instance",
+          "DatabaseService": "Services linked to each database"
+        }
+      },
+      "interface": {
+        "title": "Interface, languages and accessibility",
+        "items": {
+          "1": "Code in English; interface, messages and comments in Portuguese, with English and Spanish translations.",
+          "2": "Light and dark themes, with the TML colours and visual identity (yellow and black, metro lines).",
+          "3": "WCAG 2.1 AA accessibility: keyboard navigation, accessible names and contrast, checked automatically with axe in both themes.",
+          "4": "Responsive interface: the side menu collapses on small screens.",
+          "5": "Each user's preferences (visible columns and column widths in lists) are stored in the database and follow them to any computer."
+        }
+      },
+      "quality": {
+        "title": "Tests and quality",
+        "items": {
+          "1": "TypeScript in strict mode in the frontend and the backend (`npm run typecheck`).",
+          "2": "ESLint and Prettier for code quality and formatting (`npm run lint`).",
+          "3": "Vitest: API tests with in-memory repositories (no PostgreSQL) and frontend unit tests, including a check that every translation exists in the three languages (`npm test`).",
+          "4": "Playwright in Microsoft Edge: full flows (sign-in, records, catalogue, infrastructure, columns) and accessibility of every page (`npm run test:e2e`).",
+          "5": "Before a sprint is closed, the typecheck, lint and tests are run."
+        }
+      },
+      "operations": {
+        "title": "Installation and operation",
+        "file": "File",
+        "variable": "Variable",
+        "meaning": "Purpose",
+        "items": {
+          "1": "Windows server with Node.js and PostgreSQL 16. The frontend (port 3000) is the only exposed service; the backend (port 3333) listens on 127.0.0.1 only.",
+          "2": "`npm run build` builds both parts; `npm start` starts both, and the backend first applies pending migrations (`prisma migrate deploy`).",
+          "3": "In production the application runs as a Windows service (NSSM). For HTTPS, a reverse proxy sits in front of port 3000.",
+          "4": "Backups with `scripts/backup.ps1` (pg_dump in custom format, 14-day retention, can be scheduled) and restore with `scripts/restore.ps1`. Since images are in the database, a backup covers the whole application.",
+          "5": "The full guide is in `docs/INSTALL.md`."
+        },
+        "env": {
+          "authSecret": "Auth.js session secret",
+          "authUrl": "Public address of the application",
+          "internalTokenSecret": "Shared secret used to sign the X-Internal-Token (the same in both files)",
+          "backendUrl": "Internal address of the API",
+          "databaseUrl": "PostgreSQL connection",
+          "hostPort": "Address and port the API listens on",
+          "loginRateLimit": "Sign-in attempts allowed in 15 minutes (optional; 10 by default)",
+          "seedAdminPassword": "Initial password of the administrator created by the seed"
+        }
+      },
+      "dependencies": {
+        "title": "Dependencies (package.json)",
+        "frontend": "Frontend `{name}`, version {version}:",
+        "backend": "Backend `{name}`, version {version}:",
+        "package": "Package",
+        "kind": "Type",
+        "runtime": "Production",
+        "dev": "Development"
+      }
+    }
+  },
+  "apiDocs": {
+    "title": "API documentation",
+    "subtitle": "Every DBA Hub API request, generated from the code",
+    "resources": "Resources",
+    "conventions": "Conventions",
+    "downloadSpec": "Download OpenAPI (JSON)",
+    "intro": "Internal REST API (version {version}, {count} operations). The browser calls it through the authenticated Next.js proxy: the path `/servers` maps to `/api/proxy/servers`.",
+    "rulesList": {
+      "1": "Authentication: the proxy signs the `X-Internal-Token` header (HMAC-SHA256, valid for 60 seconds) with the signed-in user. Without a valid token, the API answers 401.",
+      "2": "Permissions: each operation lists the accepted permissions (one is enough). Without permission, the API answers 403 with the code `FORBIDDEN`.",
+      "3": "Lists: they return `'{ data, total }'` and accept `limit` (1 to 200, 50 by default), `offset`, `q` (search), `sort`, `order` (`asc` or `desc`) and `active` (`true` or `false`).",
+      "4": "Validation: the body, parameters and query string are validated with zod; errors return 400 with the code `VALIDATION_ERROR`.",
+      "5": "Writes: `POST` creates (201), `PATCH` updates only the fields sent and `DELETE` deletes (204). Writes to the records are logged in the audit.",
+      "6": "Deletion: a record in use by other data is not deleted (409); it should be deactivated."
+    },
+    "search": "Search by path, method, permission or description",
+    "shown": "{shown} of {total} operations",
+    "noResults": "No operations found.",
+    "errorCodes": "Error codes",
+    "errorCodesIntro": "Error responses have the format '{ error: { code, message } }'. The interface shows the user the translation of the code:",
+    "code": "Code",
+    "message": "Message",
+    "field": "Field",
+    "type": "Type",
+    "required": "Required",
+    "rules": "Rules",
+    "yes": "Yes",
+    "no": "No",
+    "rule": {
+      "default": "Default",
+      "min": "Minimum",
+      "max": "Maximum",
+      "minLength": "Min. characters",
+      "maxLength": "Max. characters",
+      "pattern": "Pattern"
+    },
+    "access": "Access",
+    "public": "Public (no token)",
+    "anyUser": "Any signed-in user",
+    "anyOf": "One of:",
+    "serviceToken": "Accepts the Next.js service token",
+    "operationId": "Identifier",
+    "responses": "Responses",
+    "response": {
+      "400": "Invalid request",
+      "401": "No session",
+      "403": "No permission",
+      "404": "Not found",
+      "2XX": "Success"
+    },
+    "pathParameters": "Path parameters",
+    "queryParameters": "Query string parameters",
+    "body": "Request body (JSON)",
+    "tags": {
+      "account": "Account",
+      "audit": "Audit",
+      "auth": "Authentication",
+      "dashboard": "Dashboard",
+      "databases": "Databases",
+      "dbms": "DBMS",
+      "docs": "Documentation",
+      "environments": "Environments",
+      "health": "Health",
+      "images": "Images",
+      "infrastructure": "Infrastructure",
+      "operating-systems": "Operating systems",
+      "preferences": "Preferences",
+      "profiles": "Access profiles",
+      "servers": "Servers",
+      "services": "Services",
+      "users": "Users",
+      "vendors": "Vendors"
+    },
+    "operations": {
+      "account": {
+        "get": "Account details of the signed-in user",
+        "patch": "Update your own account details",
+        "password": {
+          "post": "Change your own password"
+        }
+      },
+      "audit": {
+        "get": "List audit records (filters by user, module, action and dates)",
+        "users": {
+          "get": "Users that appear in the audit log (for the filter)"
+        }
+      },
+      "auth": {
+        "login": {
+          "post": "Check the credentials at sign-in (called by Auth.js with the service token)"
+        },
+        "me": {
+          "get": "Signed-in user and their permissions"
+        }
+      },
+      "dashboard": {
+        "get": "Dashboard indicators (databases and servers)"
+      },
+      "databases": {
+        "get": "List databases (filters by server, environment, DBMS, service and backup)",
+        "post": "Create a database",
+        "getOne": "Get a database",
+        "patchOne": "Update a database (only the fields sent)",
+        "deleteOne": "Delete a database (if not in use)",
+        "dbmsVersions": {
+          "get": "DBMS version history of a database",
+          "post": "Record a DBMS version",
+          "patchOne": "Update a DBMS version in the history",
+          "deleteOne": "Delete a DBMS version from the history"
+        },
+        "osVersions": {
+          "get": "Operating system version history of a database",
+          "post": "Record an operating system version",
+          "patchOne": "Update an operating system version in the history",
+          "deleteOne": "Delete an operating system version from the history"
+        },
+        "hostedDatabases": {
+          "get": "Databases hosted in a database instance",
+          "post": "Add a hosted database",
+          "patchOne": "Update a hosted database",
+          "deleteOne": "Remove a hosted database"
+        },
+        "services": {
+          "get": "Services linked to a database",
+          "post": "Link a service to a database",
+          "patchOne": "Update the notes of a linked service",
+          "deleteOne": "Unlink a service from a database"
+        }
+      },
+      "dbms": {
+        "get": "List DBMS",
+        "post": "Create a DBMS",
+        "getOne": "Get a DBMS",
+        "patchOne": "Update a DBMS (only the fields sent)",
+        "deleteOne": "Delete a DBMS (if not in use)",
+        "options": {
+          "get": "Active DBMS, for selection lists"
+        }
+      },
+      "docs": {
+        "architecture": {
+          "get": "Architecture data: dependencies, data model and modules"
+        },
+        "openapi": {
+          "get": "This documentation, in OpenAPI 3.1 format"
+        }
+      },
+      "environments": {
+        "get": "List environments",
+        "post": "Create an environment",
+        "getOne": "Get an environment",
+        "patchOne": "Update an environment (only the fields sent)",
+        "deleteOne": "Delete an environment (if not in use)",
+        "options": {
+          "get": "Active environments, for selection lists"
+        }
+      },
+      "health": {
+        "get": "API and database connection status (public)"
+      },
+      "images": {
+        "post": "Upload an image (multipart): logos and photos",
+        "getOne": "Get an image"
+      },
+      "infrastructure": {
+        "get": "Infrastructure map of a service: servers grouped by environment"
+      },
+      "operatingSystems": {
+        "get": "List operating systems",
+        "post": "Create an operating system",
+        "getOne": "Get an operating system",
+        "patchOne": "Update an operating system (only the fields sent)",
+        "deleteOne": "Delete an operating system (if not in use)",
+        "options": {
+          "get": "Active operating systems, for selection lists"
+        }
+      },
+      "preferences": {
+        "get": "User interface preferences (e.g. list columns)",
+        "put": "Save a preference (a null value deletes it)"
+      },
+      "profiles": {
+        "get": "List access profiles",
+        "post": "Create an access profile",
+        "getOne": "Get an access profile",
+        "patchOne": "Update an access profile (only the fields sent)",
+        "deleteOne": "Delete an access profile (if not in use)",
+        "options": {
+          "get": "Active profiles, for selection lists"
+        }
+      },
+      "servers": {
+        "get": "List servers",
+        "post": "Create a server",
+        "getOne": "Get a server",
+        "patchOne": "Update a server (only the fields sent)",
+        "deleteOne": "Delete a server (if not in use)",
+        "options": {
+          "get": "Active servers, for selection lists"
+        }
+      },
+      "services": {
+        "get": "List services",
+        "post": "Create a service",
+        "getOne": "Get a service",
+        "patchOne": "Update a service (only the fields sent)",
+        "deleteOne": "Delete a service (if not in use)",
+        "options": {
+          "get": "Active services, for selection lists"
+        }
+      },
+      "users": {
+        "get": "List users",
+        "post": "Create an user",
+        "getOne": "Get an user",
+        "patchOne": "Update an user (only the fields sent)",
+        "deleteOne": "Delete an user (if not in use)",
+        "password": {
+          "post": "Set a new password for a user"
+        }
+      },
+      "vendors": {
+        "get": "List vendors",
+        "post": "Create a vendor",
+        "getOne": "Get a vendor",
+        "patchOne": "Update a vendor (only the fields sent)",
+        "deleteOne": "Delete a vendor (if not in use)",
+        "options": {
+          "get": "Active vendors, for selection lists"
+        }
+      }
+    }
   }
 }

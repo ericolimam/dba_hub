@@ -7,5 +7,7 @@ export default defineConfig({
     environment: "node",
     // O backend tem a sua própria configuração e testes
     include: ["src/**/*.test.{ts,tsx}"],
+    // Sem cache de módulos em disco: ficava inconsistente e fazia falhar suites (ver backend/vitest.config.ts).
+    fsModuleCache: false,
   },
 });

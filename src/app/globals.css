@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-jost);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -19,6 +19,7 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
+  --color-chart-bar: var(--chart-bar);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
@@ -51,83 +52,92 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Marca DBA Hub: azul-marinho (#1e3a8a) com destaque laranja (#f97316) */
+/*
+ * Identidade TML (Transportes Metropolitanos de Lisboa): amarelo #ffdd00, preto #141414 e branco.
+ * O amarelo é cor de destaque (fundos, faixas, item ativo); nunca texto sobre fundo claro.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0.01 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0.01 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0.01 260);
-  --brand: #f97316;
-  --brand-foreground: #ffffff;
-  --primary: #1e3a8a;
+  --tml-yellow: #ffdd00;
+  --tml-black: #141414;
+  --background: #ffffff;
+  --foreground: #141414;
+  --card: #ffffff;
+  --card-foreground: #141414;
+  --popover: #ffffff;
+  --popover-foreground: #141414;
+  --brand: #ffdd00;
+  --brand-foreground: #141414;
+  --primary: #141414;
   --primary-foreground: #ffffff;
-  --secondary: oklch(0.967 0.003 265);
-  --secondary-foreground: oklch(0.21 0.03 265);
-  --muted: oklch(0.967 0.003 265);
-  --muted-foreground: oklch(0.55 0.02 265);
-  --accent: oklch(0.955 0.012 260);
-  --accent-foreground: oklch(0.21 0.03 265);
+  --secondary: oklch(0.965 0 0);
+  --secondary-foreground: #141414;
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.975 0.045 100);
+  --accent-foreground: #141414;
   --destructive: oklch(0.577 0.245 27.325);
   --success: #16a34a;
-  --border: oklch(0.92 0.006 265);
-  --input: oklch(0.92 0.006 265);
-  --ring: oklch(0.55 0.15 262);
-  --chart-1: #2563eb;
-  --chart-2: #f97316;
-  --chart-3: #0891b2;
-  --chart-4: #7c3aed;
+  --border: oklch(0.91 0 0);
+  --input: oklch(0.88 0 0);
+  --ring: oklch(0.78 0.16 95);
+  --chart-1: #141414;
+  --chart-2: #e6c200;
+  --chart-3: #737373;
+  --chart-4: #0891b2;
   --chart-5: #16a34a;
   --radius: 0.625rem;
-  --sidebar: oklch(0.975 0.004 265);
-  --sidebar-foreground: oklch(0.145 0.01 260);
-  --sidebar-primary: #1e3a8a;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: oklch(0.93 0.02 262);
-  --sidebar-accent-foreground: oklch(0.21 0.03 265);
-  --sidebar-border: oklch(0.92 0.006 265);
-  --sidebar-ring: oklch(0.55 0.15 262);
-  /* Faixa do cabeçalho das páginas (ciano → azul-marinho → laranja) */
-  --page-header-gradient: linear-gradient(90deg, #0284c7 0%, #1e3a8a 45%, #f97316 100%);
+  /* Menu lateral preto, como o emblema DBA; o item ativo fica em amarelo */
+  --sidebar: #141414;
+  --sidebar-foreground: #f2f2f2;
+  --sidebar-primary: #ffdd00;
+  --sidebar-primary-foreground: #141414;
+  --sidebar-accent: #262626;
+  --sidebar-accent-foreground: #ffdd00;
+  --sidebar-border: #262626;
+  --sidebar-ring: #ffdd00;
+  /* Faixa do cabeçalho das páginas: preto com remate amarelo */
+  --page-header-gradient: linear-gradient(90deg, #141414 0%, #1f1f1f 70%, #2b2b2b 100%);
+  /* Barras dos gráficos (uma série): âmbar da família TML, contraste >= 3:1 com o fundo */
+  --chart-bar: #c2860a;
 }
 
 .dark {
-  --background: oklch(0.145 0.01 265);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.2 0.015 265);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.2 0.015 265);
-  --popover-foreground: oklch(0.985 0 0);
-  --brand: #fb923c;
-  --brand-foreground: #111111;
-  --primary: #60a5fa;
-  --primary-foreground: #0b1220;
-  --secondary: oklch(0.27 0.015 265);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.27 0.015 265);
-  --muted-foreground: oklch(0.71 0.02 265);
-  --accent: oklch(0.29 0.03 262);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #0d0d0d;
+  --foreground: #f5f5f5;
+  --card: #171717;
+  --card-foreground: #f5f5f5;
+  --popover: #171717;
+  --popover-foreground: #f5f5f5;
+  --brand: #ffdd00;
+  --brand-foreground: #141414;
+  --primary: #ffdd00;
+  --primary-foreground: #141414;
+  --secondary: #242424;
+  --secondary-foreground: #f5f5f5;
+  --muted: #242424;
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: #2a2a22;
+  --accent-foreground: #f5f5f5;
   --destructive: oklch(0.704 0.191 22.216);
   --success: #22c55e;
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.7 0.13 255);
-  --chart-1: #3b82f6;
-  --chart-2: #fb923c;
-  --chart-3: #22d3ee;
-  --chart-4: #a78bfa;
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.86 0.17 95);
+  --chart-1: #ffdd00;
+  --chart-2: #d4d4d4;
+  --chart-3: #737373;
+  --chart-4: #22d3ee;
   --chart-5: #22c55e;
-  --sidebar: oklch(0.19 0.015 265);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: #60a5fa;
-  --sidebar-primary-foreground: #0b1220;
-  --sidebar-accent: oklch(0.29 0.03 262);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.7 0.13 255);
-  --page-header-gradient: linear-gradient(90deg, #075985 0%, #172554 45%, #c2410c 100%);
+  --sidebar: #0a0a0a;
+  --sidebar-foreground: #f2f2f2;
+  --sidebar-primary: #ffdd00;
+  --sidebar-primary-foreground: #141414;
+  --sidebar-accent: #222222;
+  --sidebar-accent-foreground: #ffdd00;
+  --sidebar-border: #1f1f1f;
+  --sidebar-ring: #ffdd00;
+  --page-header-gradient: linear-gradient(90deg, #1a1a1a 0%, #222222 70%, #2b2b2b 100%);
+  --chart-bar: #d6af00;
 }
 
 @layer base {

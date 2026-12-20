@@ -1,5 +1,6 @@
 import {
   BoxesIcon,
+  BracesIcon,
   BuildingIcon,
   CpuIcon,
   DatabaseIcon,
@@ -7,10 +8,12 @@ import {
   HistoryIcon,
   LayersIcon,
   LayoutDashboardIcon,
+  LibraryBigIcon,
   MonitorCogIcon,
   ServerIcon,
   ShieldCheckIcon,
   UsersIcon,
+  WaypointsIcon,
   WrenchIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -45,6 +48,7 @@ export const NAV: NavEntry[] = [
     items: [
       { key: "databases", href: "/databases", icon: DatabaseIcon, module: "databases" },
       { key: "servers", href: "/servers", icon: ServerIcon, module: "servers" },
+      { key: "infrastructure", href: "/infrastructure", icon: WaypointsIcon, module: "infrastructure" },
     ],
   },
   {
@@ -94,8 +98,16 @@ export function isActive(href: string, pathname: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Documentação técnica (menu da roda dentada; fora do menu lateral). */
+export const DOCS_LINKS: NavLink[] = [
+  { key: "architecture", href: "/docs/architecture", icon: LibraryBigIcon },
+  { key: "api", href: "/docs/api", icon: BracesIcon },
+];
+
 /** Caminho do breadcrumb para o pathname atual. */
 export function breadcrumbFor(pathname: string): { key: NavKey; href?: string }[] {
+  const doc = DOCS_LINKS.find((link) => isActive(link.href, pathname));
+  if (doc) return [{ key: "docs" }, { key: doc.key }];
   for (const entry of NAV) {
     if (!isGroup(entry)) {
       if (isActive(entry.href, pathname)) return [{ key: entry.key }];

@@ -22,7 +22,12 @@ interface Props<T extends Option> {
   /** Mantém visível uma opção inativa já escolhida (registos antigos). */
   keepId?: string | null;
   renderOption?: (option: T) => ReactNode;
+  /** Campo opcional: acrescenta uma primeira opção que limpa o valor (ex.: "(nenhum)"). */
+  emptyLabel?: string;
 }
+
+/** Valor interno da opção vazia (o Select não aceita a string vazia como item). */
+const EMPTY = "__none__";
 
 /** Select de um cadastro: só mostra registos ativos (mais o atual, se estiver inativo). */
 export function OptionSelect<T extends Option>({
@@ -36,21 +41,32 @@ export function OptionSelect<T extends Option>({
   disabled,
   keepId,
   renderOption = (option) => option.name,
+  emptyLabel,
 }: Props<T>) {
   const t = useTranslations("common");
   const visible = (options ?? []).filter((option) => option.active || option.id === keepId);
 
   return (
-    <Select value={value || null} onValueChange={(next) => onChange(next ?? "")} disabled={disabled || !options}>
+    <Select
+      value={value || (emptyLabel ? EMPTY : null)}
+      onValueChange={(next) => onChange(!next || next === EMPTY ? "" : next)}
+      disabled={disabled || !options}
+    >
       <SelectTrigger id={id} className="w-full" aria-invalid={invalid} onBlur={onBlur}>
         <SelectValue placeholder={placeholder}>
           {(current: string | null) => {
             const option = visible.find((item) => item.id === current);
-            return option ? renderOption(option) : placeholder;
+            if (option) return renderOption(option);
+            return current === EMPTY && emptyLabel ? emptyLabel : placeholder;
           }}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>
+        {emptyLabel && (
+          <SelectItem value={EMPTY}>
+            <span className="text-muted-foreground">{emptyLabel}</span>
+          </SelectItem>
+        )}
         {visible.map((option) => (
           <SelectItem key={option.id} value={option.id}>
             {renderOption(option)}

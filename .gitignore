@@ -27,3 +27,9 @@ npm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# sessão guardada pelos testes E2E
+/e2e/.auth/
+
+# Cópias de segurança (scripts/backup.ps1)
+/backups/

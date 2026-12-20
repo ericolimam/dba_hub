@@ -5,6 +5,7 @@ import { prisma } from "./lib/prisma.js";
 
 const app = buildApp(createPrismaDeps(prisma), {
   internalTokenSecret: env.INTERNAL_TOKEN_SECRET,
+  loginRateLimit: { max: env.LOGIN_RATE_LIMIT_MAX, timeWindow: "15 minutes" },
   logger:
     env.NODE_ENV === "development"
       ? { transport: { target: "pino-pretty", options: { translateTime: "HH:MM:ss", ignore: "pid,hostname" } } }

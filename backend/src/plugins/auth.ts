@@ -3,7 +3,7 @@ import type { FastifyRequest, preHandlerAsyncHookHandler } from "fastify";
 import { Errors } from "../lib/errors.js";
 import { INTERNAL_TOKEN_HEADER, verifyInternalToken } from "../lib/internal-token.js";
 import type { Actor, AuthService } from "../modules/auth/auth.service.js";
-import type { ModuleKey, PermissionAction } from "../shared/modules.js";
+import type { ModuleKey, Permission, PermissionAction } from "../shared/modules.js";
 
 export interface AuthPluginOptions {
   secret: string;
@@ -44,12 +44,32 @@ export const authPlugin = fp<AuthPluginOptions>(
   { name: "auth" },
 );
 
+/**
+ * preHandler de permissões. Guarda as permissões aceites em `permissions` (basta uma),
+ * para a documentação da API (modules/docs) as mostrar em cada rota.
+ */
+export type PermissionGuard = preHandlerAsyncHookHandler & { permissions: readonly Permission[] };
+
 /** preHandler: exige a permissão `módulo.ação` (ex.: requirePermission("servers", "edit")). */
-export function requirePermission(module: ModuleKey, action: PermissionAction): preHandlerAsyncHookHandler {
-  return async (request) => {
+export function requirePermission(module: ModuleKey, action: PermissionAction): PermissionGuard {
+  return requireAnyPermission(`${module}.${action}`);
+}
+
+/** preHandler: exige pelo menos uma das permissões (ex.: lista de perfis para o formulário de utilizadores). */
+export function requireAnyPermission(...permissions: Permission[]): PermissionGuard {
+  const guard: preHandlerAsyncHookHandler = async (request) => {
     const actor = requireActor(request);
-    if (!actor.permissions.has(`${module}.${action}`)) throw Errors.forbidden("FORBIDDEN");
+    if (!permissions.some((permission) => actor.permissions.has(permission))) throw Errors.forbidden("FORBIDDEN");
   };
+  return Object.assign(guard, { permissions });
+}
+
+/** Permissões exigidas por um preHandler (ou lista de preHandlers) de uma rota; [] se não houver guarda. */
+export function guardPermissions(preHandler: unknown): Permission[] {
+  const handlers = Array.isArray(preHandler) ? preHandler : preHandler ? [preHandler] : [];
+  return handlers.flatMap((handler) =>
+    typeof handler === "function" && "permissions" in handler ? [...(handler as PermissionGuard).permissions] : [],
+  );
 }
 
 export function requireActor(request: FastifyRequest): Actor {

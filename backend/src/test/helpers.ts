@@ -4,6 +4,17 @@ import { hashPassword } from "../lib/password.js";
 import { InMemoryAuditRepository } from "../modules/audit/audit.repository.js";
 import { InMemoryAuthRepository, type AuthUserRecord } from "../modules/auth/auth.repository.js";
 import { InMemoryImageRepository } from "../modules/images/images.repository.js";
+import { InMemoryProfileRepository } from "../modules/profiles/profiles.in-memory.js";
+import { InMemoryUserRepository } from "../modules/users/users.in-memory.js";
+import { InMemoryEnvironmentRepository } from "../modules/environments/environments.in-memory.js";
+import { InMemoryServiceRepository } from "../modules/services/services.in-memory.js";
+import { InMemoryOperatingSystemRepository } from "../modules/operating-systems/operating-systems.in-memory.js";
+import { InMemoryDbmsRepository } from "../modules/dbms/dbms.in-memory.js";
+import { InMemoryServerRepository } from "../modules/servers/servers.in-memory.js";
+import { InMemoryDatabaseRepository } from "../modules/databases/databases.in-memory.js";
+import { InMemoryDashboardRepository } from "../modules/dashboard/dashboard.repository.js";
+import { InMemoryInfrastructureRepository } from "../modules/infrastructure/infrastructure.repository.js";
+import { InMemoryPreferenceRepository } from "../modules/preferences/preferences.repository.js";
 import { InMemoryVendorRepository } from "../modules/vendors/vendors.in-memory.js";
 import type { Actor } from "../modules/auth/auth.service.js";
 import { fullAccess, type Permission } from "../shared/modules.js";
@@ -60,11 +71,43 @@ export async function buildTestApp(
   beforeReady?: (app: ReturnType<typeof buildApp>) => void,
 ) {
   const users = testUsers();
+  const profileRepository = new InMemoryProfileRepository();
+  const vendorRepository = new InMemoryVendorRepository();
+  const environmentRepository = new InMemoryEnvironmentRepository();
+  const serviceRepository = new InMemoryServiceRepository();
+  const operatingSystemRepository = new InMemoryOperatingSystemRepository(vendorRepository);
+  const dbmsRepository = new InMemoryDbmsRepository(vendorRepository);
+  const serverRepository = new InMemoryServerRepository(environmentRepository, operatingSystemRepository);
+  const databaseRepository = new InMemoryDatabaseRepository({
+    servers: serverRepository,
+    dbms: dbmsRepository,
+    operatingSystems: operatingSystemRepository,
+    services: serviceRepository,
+  });
   const repositories = {
     authRepository: new InMemoryAuthRepository(Object.values(users)),
     auditRepository: new InMemoryAuditRepository(),
     imageRepository: new InMemoryImageRepository(),
-    vendorRepository: new InMemoryVendorRepository(),
+    vendorRepository,
+    profileRepository,
+    userRepository: new InMemoryUserRepository(profileRepository),
+    environmentRepository,
+    serviceRepository,
+    operatingSystemRepository,
+    dbmsRepository,
+    serverRepository,
+    databaseRepository,
+    dashboardRepository: new InMemoryDashboardRepository({
+      databases: databaseRepository,
+      servers: serverRepository,
+      environments: environmentRepository,
+    }),
+    infrastructureRepository: new InMemoryInfrastructureRepository({
+      databases: databaseRepository,
+      servers: serverRepository,
+      services: serviceRepository,
+    }),
+    preferenceRepository: new InMemoryPreferenceRepository(),
   };
   const app = buildApp(
     { ...repositories, now: () => TEST_NOW, checkDatabase: async () => {}, ...deps },

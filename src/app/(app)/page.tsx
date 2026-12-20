@@ -6,24 +6,31 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getBackendHealth } from "@/lib/server/backend-health";
 import { getCurrentUser } from "@/lib/server/current-user";
+import { DashboardView } from "./dashboard-view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("nav");
   return { title: t("dashboard") };
 }
 
-// Dashboard provisório: os indicadores do catálogo chegam na Sprint 6.
+/** Dashboard: indicadores do catálogo e, no fim, o estado da API e da base de dados. */
 export default async function DashboardPage() {
   const [t, user, health] = await Promise.all([getTranslations(), getCurrentUser(), getBackendHealth()]);
   const apiOk = health.reachable && health.status === "ok";
   const dbOk = health.database === "up";
+  const hasCatalogAccess = user.permissions.includes("databases.view") || user.permissions.includes("servers.view");
 
   return (
     <>
       <PageHeader title={t("nav.dashboard")} subtitle={t("pages.dashboard.subtitle")} />
       <PageBody>
-        <p className="text-lg font-medium">{t("pages.dashboard.welcome", { name: user.name })}</p>
-        <h2 className="text-sm font-semibold text-muted-foreground">{t("pages.dashboard.systemStatus")}</h2>
+        <p className="font-heading text-lg font-medium">{t("pages.dashboard.welcome", { name: user.name })}</p>
+        {hasCatalogAccess ? (
+          <DashboardView />
+        ) : (
+          <p className="text-sm text-muted-foreground">{t("pages.dashboard.noAccess")}</p>
+        )}
+        <h2 className="pt-2 text-sm font-semibold text-muted-foreground">{t("pages.dashboard.systemStatus")}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:max-w-2xl">
           <Card size="sm">
             <CardHeader>
@@ -54,7 +61,11 @@ export default async function DashboardPage() {
 
 function StatusBadge({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <Badge variant={ok ? "default" : "destructive"} className={ok ? "bg-success text-white" : undefined}>
+    // Texto verde-escuro sobre fundo suave: contraste AA (o branco sobre verde ficava abaixo de 4,5:1)
+    <Badge
+      variant={ok ? "outline" : "destructive"}
+      className={ok ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : undefined}
+    >
       {label}
     </Badge>
   );

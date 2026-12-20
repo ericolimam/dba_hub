@@ -55,23 +55,59 @@ A arquitetura segue a do documento *Kreato: Arquitetura do Sistema*, com os ajus
 - [x] Módulo **Fornecedor** de ponta a ponta, que serve de modelo para os restantes (nome único, não elimina se estiver em uso por SO ou SGBD)
 - [x] Antecipado da Sprint 3: serviço de auditoria (CREATE, UPDATE só com os campos alterados, DELETE, LOGIN), já usado pelos fornecedores e pelo login
 
-### Sprint 3: Segurança e auditoria
-- [ ] **Perfis de acesso** com matriz módulo × ver/incluir/editar/excluir
-- [ ] **Utilizadores**: foto, perfil, e-mail, telefone, password e alteração da própria password
-- [ ] Guards no frontend: menu e botões conforme as permissões
-- [ ] **Auditoria**: serviço chamado por todos os services e ecrã de consulta com filtros (módulo, utilizador, ação, período) e diferenças antes/depois
+### Sprint 3: Segurança e auditoria ✅
+- [x] **Perfis de acesso** com matriz módulo × ver/incluir/editar/excluir ("todas" por linha e por coluna; incluir/editar/excluir marcam ver). O perfil de sistema (Administrador) tem sempre acesso total: só o nome e a descrição mudam. Ninguém retira ao próprio perfil a edição de perfis. Um perfil com utilizadores não é eliminado
+- [x] **Utilizadores**: foto, perfil, e-mail, telefone, password (definida pelo administrador) e filtro por perfil. O próprio utilizador não se inativa, não muda de perfil nem se elimina; fica sempre pelo menos um Administrador ativo; um utilizador com atividade só é inativado
+- [x] **O meu perfil** (`/profile`, menu do utilizador): nome, telefone, fotografia e alteração da própria password (pede a atual)
+- [x] Guards no frontend: menu e botões conforme as permissões; `GET /profiles/options` para o select de perfis (basta `users.view`)
+- [x] **Auditoria**: ecrã de consulta com filtros (período, módulo, ação, utilizador), pesquisa e detalhe com as diferenças antes/depois campo a campo; as permissões de um perfil aparecem por módulo e as passwords só como "alterada"
 
-### Sprint 4: Cadastros base
-- [ ] **Ambiente** (com seletor de cor)
-- [ ] **Sistema Operacional** (logótipo, fornecedor, versão)
-- [ ] **SGBD** (logótipo, fornecedor)
-- [ ] **Serviços**
+### Sprint 4: Cadastros base ✅
+- [x] **Ambiente** (seletor de cor com amostras sugeridas, seletor nativo e código #rrggbb; pré-visualização da etiqueta colorida usada nas listas). Não elimina ambientes com servidores
+- [x] **Sistema Operacional** (logótipo, fornecedor obrigatório, versão; nome + versão únicos). Filtro e ordenação pelo fornecedor. Não elimina SO usados por servidores ou históricos de bancos de dados
+- [x] **SGBD** (logótipo, fornecedor opcional com a opção "(nenhum)"). Não elimina SGBD com bancos de dados
+- [x] **Serviços**. Não elimina serviços associados a bancos de dados
+- [x] Endpoints `GET /<recurso>/options` para os selects (fornecedores, ambientes, SO, SGBD, serviços), acessíveis também a quem só vê os módulos que os usam (ex.: `servers.view` vê ambientes e SO). Um fornecedor inativo não pode ser escolhido de novo, mas os registos antigos continuam editáveis
 
-### Sprint 5: Infraestrutura
-- [ ] **Servidor**: ambiente, SO, IP, CPU, cores por soquete, Cloud/OnPrem
-- [ ] **Banco de Dados**: servidor, SGBD, descrição, e as sublistas de histórico de versões do SGBD, histórico de versões do SO e serviços associados
+### Sprint 5: Infraestrutura ✅
+- [x] **Servidor**: nome único, IP (IPv4/IPv6), ambiente, SO, CPUs, cores por soquete (total calculado), Cloud/On-premises e número de bancos de dados. Filtros por ambiente, SO e tipo; pesquisa também pelo IP. Não elimina servidores com bancos de dados
+- [x] **Banco de Dados**: nome único por servidor, servidor, SGBD e descrição; o ambiente é herdado do servidor (filtro e ordenação incluídos). A lista mostra a versão atual do SGBD, o SO atual e os serviços. Filtros por ambiente, servidor, SGBD e serviço
+- [x] Sublistas no painel do banco de dados (separadores), gravadas linha a linha com `databases.edit`:
+  - histórico de versões do SGBD e do SO (data de aplicação, notas, versão atual). A primeira é sempre a atual; marcar outra desmarca a anterior (transação); ao eliminar a atual, a mais recente das restantes passa a atual
+  - serviços associados (com notas, sem duplicados)
+- [x] Separador **Bases de dados**: lista das bases de dados existentes em cada banco de dados (instância) do servidor, com nome (único na instância, sem distinguir maiúsculas) e notas. O editor fica aberto para adicionar várias seguidas; a lista principal mostra quantas há e a pesquisa encontra o banco de dados pelo nome de uma delas (tabela `hosted_databases`, migration `hosted_databases`)
+- [x] Depois de criar um banco de dados, o painel reabre no separador Bases de dados
+- [x] Ambientes, SO, SGBD, serviços e servidores inativos não podem ser escolhidos de novo (`*_INACTIVE`), mas os registos antigos continuam editáveis
+- [x] Auditoria das sublistas no módulo Bancos de dados, com o nome do banco de dados no rótulo
 
-### Sprint 6: Dashboard e entrega
-- [ ] Dashboard: totais por ambiente, SGBD e SO, e versões em uso
-- [ ] Testes E2E (Playwright), revisão das traduções e acessibilidade
-- [ ] Build de produção, guia de instalação e backup
+### Sprint 6: Dashboard e entrega ✅
+- [x] Dashboard: totais por ambiente, SGBD e SO, e versões em uso
+  - `GET /dashboard` (databases.view ou servers.view): cada bloco só aparece com a permissão do módulo; conta apenas registos ativos
+  - Indicadores (bancos, bases hospedadas, servidores, cores) e gráficos de barras horizontais acessíveis (tabela, tooltip com teclado, as categorias menores agrupadas em "Outros" quando há demasiadas linhas)
+- [x] Testes E2E (Playwright), revisão das traduções e acessibilidade
+  - `npm run test:e2e` (Edge instalado): login/logout, fluxo completo do catálogo, axe WCAG 2.1 AA em 12 páginas nos temas claro e escuro, PT/EN/ES sem chaves por traduzir
+  - Correções: contraste do estado do sistema; ES usa "Entorno" em vez de "Ambiente"
+  - `LOGIN_RATE_LIMIT_MAX` configurável (10 por omissão)
+- [x] Build de produção, guia de instalação e backup
+  - `npm run build` e `npm start` verificados (E2E completo contra a build de produção)
+  - Guia em [INSTALL.md](INSTALL.md); `scripts/backup.ps1` (pg_dump com retenção) e `scripts/restore.ps1`, testados com restauro para uma base temporária
+
+### Melhorias depois da Sprint 6
+- [x] Lista de servidores: ícone da infraestrutura com cor própria (Cloud azul, On-premises violeta)
+- [x] Todas as listas: largura das colunas ajustável (arrastar ou setas do teclado), com "Repor larguras das colunas"
+- [x] Todas as listas: as colunas escolhidas e as larguras ficam guardadas **por utilizador** no backend e voltam a aparecer sempre que entra, em qualquer computador
+  - Tabela `user_preferences` (migration `user_preferences`): utilizador + chave (`table:<recurso>`) + valor JSON; apagada com o utilizador
+  - `GET /preferences` e `PUT /preferences` (`{ key, value }`, `null` apaga): só as do próprio utilizador, sem permissão de módulo nem auditoria (são preferências da interface); até 200 por utilizador (`PREFERENCE_LIMIT_REACHED`)
+  - O frontend pede-as uma vez por sessão e grava com um pequeno atraso; as larguras que estavam no browser passam para o utilizador na primeira visita
+- [x] Módulo **Infraestrutura** (menu Catálogo):
+  - Serviço escolhido numa lista pesquisável (guardado no URL, `?service=`); diagrama com os servidores onde o serviço tem bancos de dados ativos, agrupados por ambiente (uma linha por ambiente, na sua cor)
+  - Cada servidor mostra nome, IP, tipo de infraestrutura, SO e SGBD instalados (versão atual e banco de dados); ao passar o rato ou focar, um pop-up lista as bases hospedadas
+  - Exportação para PDF (A4 horizontal, vetorial, gerado no browser com jsPDF; inclui as bases hospedadas de cada servidor)
+  - `GET /infrastructure?serviceId=` com `infrastructure.view`, sem auditoria (só consulta). Módulo só de consulta (`VIEW_ONLY_MODULES`): na matriz de perfis só tem "Ver" e não aparece no filtro da auditoria. `infrastructure.view` também dá acesso a `GET /services/options`
+- [x] Dashboard: "Bancos de dados por ambiente" em gráfico de pizza, com a cor de cada ambiente; a legenda (nome, número e percentagem) serve também de tabela acessível e destaca a fatia ao passar o rato ou com o teclado
+- [x] PDF da infraestrutura: ambientes pequenos partilham a mesma linha (até 3 servidores lado a lado); ambientes maiores ocupam a largura toda, 3 servidores por fila
+- [x] Bancos de dados: caixa **Backup** no separador Dados (campo `isBackup`, falso por omissão, auditado), coluna ordenável e filtro "Backup" na lista (`?backup=true|false`)
+- [x] Infraestrutura: etiqueta **Backup** por baixo da imagem do servidor quando algum banco de dados do serviço nesse servidor é de backup (também no PDF); o mapa (`GET /infrastructure`) devolve `isBackup` em cada banco de dados
+- [x] Documentação técnica no menu da roda dentada (todos os utilizadores autenticados; a Administração continua no menu lateral):
+  - **Arquitetura** (`/docs/architecture`): tecnologias, estrutura, frontend, API, segurança, modelo de dados, interface, testes, instalação e dependências. Versões lidas dos `package.json`, tabelas e colunas do modelo do Prisma (`GET /docs/architecture`). Exportação para PDF (A4 vertical, jsPDF)
+  - **API** (`/docs/api`): gerada das próprias rotas (`GET /docs/openapi`, OpenAPI 3.1): esquemas zod, permissões de cada rota (os guardas `requirePermission`/`requireAnyPermission` expõem-nas), pesquisa, códigos de erro traduzidos e download do JSON. Um teste garante que todas as operações têm resumo em PT/EN/ES

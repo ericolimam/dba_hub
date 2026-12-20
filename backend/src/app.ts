@@ -14,7 +14,44 @@ import { authRoutes } from "./modules/auth/routes/index.js";
 import type { ImageRepository } from "./modules/images/images.repository.js";
 import { ImageService, MAX_IMAGE_BYTES } from "./modules/images/images.service.js";
 import { imageRoutes } from "./modules/images/routes/index.js";
+import { auditRoutes } from "./modules/audit/routes/index.js";
+import type { ProfileRepository } from "./modules/profiles/profiles.repository.js";
+import { ProfileService } from "./modules/profiles/profiles.service.js";
+import { profileRoutes } from "./modules/profiles/routes/index.js";
+import type { UserRepository } from "./modules/users/users.repository.js";
+import { UserService } from "./modules/users/users.service.js";
+import { accountRoutes, userRoutes } from "./modules/users/routes/index.js";
 import type { VendorRepository } from "./modules/vendors/vendors.repository.js";
+import type { EnvironmentRepository } from "./modules/environments/environments.repository.js";
+import { EnvironmentService } from "./modules/environments/environments.service.js";
+import { environmentRoutes } from "./modules/environments/routes/index.js";
+import type { ServiceRepository } from "./modules/services/services.repository.js";
+import { ServiceService } from "./modules/services/services.service.js";
+import { serviceRoutes } from "./modules/services/routes/index.js";
+import type { OperatingSystemRepository } from "./modules/operating-systems/operating-systems.repository.js";
+import { OperatingSystemService } from "./modules/operating-systems/operating-systems.service.js";
+import { operatingSystemRoutes } from "./modules/operating-systems/routes/index.js";
+import type { DbmsRepository } from "./modules/dbms/dbms.repository.js";
+import { DbmsService } from "./modules/dbms/dbms.service.js";
+import { dbmsRoutes } from "./modules/dbms/routes/index.js";
+import type { ServerRepository } from "./modules/servers/servers.repository.js";
+import { ServerService } from "./modules/servers/servers.service.js";
+import { serverRoutes } from "./modules/servers/routes/index.js";
+import type { DatabaseRepository } from "./modules/databases/databases.repository.js";
+import { DatabaseService } from "./modules/databases/databases.service.js";
+import { databaseRoutes } from "./modules/databases/routes/index.js";
+import type { DashboardRepository } from "./modules/dashboard/dashboard.repository.js";
+import { DashboardService } from "./modules/dashboard/dashboard.service.js";
+import { dashboardRoutes } from "./modules/dashboard/routes/index.js";
+import type { InfrastructureRepository } from "./modules/infrastructure/infrastructure.repository.js";
+import { InfrastructureService } from "./modules/infrastructure/infrastructure.service.js";
+import { infrastructureRoutes } from "./modules/infrastructure/routes/index.js";
+import type { PreferenceRepository } from "./modules/preferences/preferences.repository.js";
+import { PreferenceService } from "./modules/preferences/preferences.service.js";
+import { preferenceRoutes } from "./modules/preferences/routes/index.js";
+import { DocsService } from "./modules/docs/docs.service.js";
+import { collectRoutes } from "./modules/docs/route-catalog.js";
+import { docsRoutes } from "./modules/docs/routes/index.js";
 import { VendorService } from "./modules/vendors/vendors.service.js";
 import { vendorRoutes } from "./modules/vendors/routes/index.js";
 
@@ -27,6 +64,17 @@ export interface AppDeps {
   auditRepository: AuditRepository;
   imageRepository: ImageRepository;
   vendorRepository: VendorRepository;
+  profileRepository: ProfileRepository;
+  userRepository: UserRepository;
+  environmentRepository: EnvironmentRepository;
+  serviceRepository: ServiceRepository;
+  operatingSystemRepository: OperatingSystemRepository;
+  dbmsRepository: DbmsRepository;
+  serverRepository: ServerRepository;
+  databaseRepository: DatabaseRepository;
+  dashboardRepository: DashboardRepository;
+  infrastructureRepository: InfrastructureRepository;
+  preferenceRepository: PreferenceRepository;
   /** Relógio (substituível nos testes). */
   now?: () => Date;
   checkDatabase: () => Promise<void>;
@@ -47,6 +95,8 @@ export function buildApp(deps: AppDeps, config: AppConfig) {
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
+  // Antes de qualquer rota: a documentação da API é gerada a partir das rotas registadas
+  const routes = collectRoutes(app);
 
   const now = deps.now ?? (() => new Date());
   const authService = new AuthService(deps.authRepository, now);
@@ -79,10 +129,47 @@ export function buildApp(deps: AppDeps, config: AppConfig) {
     loginRateLimit: config.loginRateLimit ?? { max: 10, timeWindow: "15 minutes" },
   });
   app.register(imageRoutes, { prefix: "/images", service: imageService });
-  app.register(vendorRoutes, {
-    prefix: "/vendors",
-    service: new VendorService(deps.vendorRepository, imageService, auditService),
+  const vendorService = new VendorService(deps.vendorRepository, imageService, auditService);
+  app.register(vendorRoutes, { prefix: "/vendors", service: vendorService });
+  const environmentService = new EnvironmentService(deps.environmentRepository, auditService);
+  app.register(environmentRoutes, { prefix: "/environments", service: environmentService });
+  const serviceService = new ServiceService(deps.serviceRepository, auditService);
+  app.register(serviceRoutes, { prefix: "/services", service: serviceService });
+  const operatingSystemService = new OperatingSystemService(
+    deps.operatingSystemRepository,
+    vendorService,
+    imageService,
+    auditService,
+  );
+  app.register(operatingSystemRoutes, { prefix: "/operating-systems", service: operatingSystemService });
+  const dbmsService = new DbmsService(deps.dbmsRepository, vendorService, imageService, auditService);
+  app.register(dbmsRoutes, { prefix: "/dbms", service: dbmsService });
+  const serverService = new ServerService(deps.serverRepository, environmentService, operatingSystemService, auditService);
+  app.register(serverRoutes, { prefix: "/servers", service: serverService });
+  app.register(databaseRoutes, {
+    prefix: "/databases",
+    service: new DatabaseService(deps.databaseRepository, {
+      servers: serverService,
+      dbms: dbmsService,
+      operatingSystems: operatingSystemService,
+      services: serviceService,
+      audit: auditService,
+    }),
   });
+
+  app.register(dashboardRoutes, { prefix: "/dashboard", service: new DashboardService(deps.dashboardRepository) });
+  app.register(infrastructureRoutes, {
+    prefix: "/infrastructure",
+    service: new InfrastructureService(deps.infrastructureRepository),
+  });
+  app.register(preferenceRoutes, { prefix: "/preferences", service: new PreferenceService(deps.preferenceRepository) });
+
+  const userService = new UserService(deps.userRepository, deps.profileRepository, imageService, auditService);
+  app.register(profileRoutes, { prefix: "/profiles", service: new ProfileService(deps.profileRepository, auditService) });
+  app.register(userRoutes, { prefix: "/users", service: userService });
+  app.register(accountRoutes, { prefix: "/account", service: userService });
+  app.register(docsRoutes, { prefix: "/docs", service: new DocsService(routes, APP_VERSION) });
+  app.register(auditRoutes, { prefix: "/audit", service: auditService, now });
 
   if (deps.onClose) app.addHook("onClose", deps.onClose);
 

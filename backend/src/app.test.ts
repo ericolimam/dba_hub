@@ -7,7 +7,7 @@ import { PrismaClient } from "@prisma/client";
 import { buildApp } from "./app.js";
 import { createPrismaDeps } from "./container.js";
 import { signInternalToken } from "./lib/internal-token.js";
-import { ALL_PERMISSIONS, MODULES } from "./shared/modules.js";
+import { ALL_PERMISSIONS, MODULES, fullAccess } from "./shared/modules.js";
 import { PNG_1X1, multipartFile } from "./test/helpers.js";
 
 const prisma = new PrismaClient();
@@ -34,7 +34,10 @@ describe("integração com PostgreSQL", () => {
     });
     expect(profile.isSystem).toBe(true);
     expect(profile.permissions).toHaveLength(MODULES.length);
-    expect(profile.permissions.every((p) => p.canView && p.canCreate && p.canEdit && p.canDelete)).toBe(true);
+    const rows = profile.permissions.map(({ module, canView, canCreate, canEdit, canDelete }) => ({ module, canView, canCreate, canEdit, canDelete }));
+    expect(rows.sort((x, y) => x.module.localeCompare(y.module))).toEqual(
+      fullAccess().sort((x, y) => x.module.localeCompare(y.module)),
+    );
 
     const admin = await prisma.user.findUniqueOrThrow({ where: { email: "admin@dbahub.local" } });
     expect(admin.profileId).toBe(profile.id);
@@ -98,6 +101,219 @@ describe("integração com PostgreSQL", () => {
     const audit = await prisma.auditLog.findMany({ where: { entityId: id }, orderBy: { occurredAt: "asc" } });
     expect(audit.map((entry) => entry.action)).toEqual(["CREATE", "DELETE"]);
     expect(audit[0]).toMatchObject({ module: "vendors", userId: admin.id, entityLabel: name });
+  });
+
+  it("perfis, utilizadores, O meu perfil e auditoria com Prisma", async () => {
+    const admin = await prisma.user.findUniqueOrThrow({ where: { email: "admin@dbahub.local" } });
+    const headers = { "x-internal-token": signInternalToken({ sub: admin.id }, secret) };
+    const stamp = Date.now();
+
+    const profile = await app.inject({
+      method: "POST",
+      url: "/profiles",
+      headers,
+      payload: {
+        name: `ZZ Perfil ${stamp}`,
+        permissions: [{ module: "servers", canView: true, canCreate: false, canEdit: true, canDelete: false }],
+      },
+    });
+    expect(profile.statusCode).toBe(201);
+    const profileId: string = profile.json().id;
+    let userId: string | undefined;
+    try {
+      expect(profile.json().permissions).toHaveLength(MODULES.length);
+
+      // A matriz é substituída por inteiro
+      const patched = await app.inject({
+        method: "PATCH",
+        url: `/profiles/${profileId}`,
+        headers,
+        payload: { permissions: [{ module: "databases", canView: false, canCreate: true, canEdit: false, canDelete: false }] },
+      });
+      const rows = await prisma.profilePermission.findMany({ where: { profileId, OR: [{ canView: true }] } });
+      expect(patched.statusCode).toBe(200);
+      expect(rows.map((row) => row.module)).toEqual(["databases"]);
+
+      const user = await app.inject({
+        method: "POST",
+        url: "/users",
+        headers,
+        payload: { name: `ZZ Utilizador ${stamp}`, email: `zz.${stamp}@Teste.local`, profileId, password: "segredo-123" },
+      });
+      expect(user.statusCode).toBe(201);
+      userId = user.json().id as string;
+      expect(user.json()).toMatchObject({ email: `zz.${stamp}@teste.local`, profile: { id: profileId } });
+
+      const inUse = await app.inject({ method: "DELETE", url: `/profiles/${profileId}`, headers });
+      expect(inUse.json().error.code).toBe("PROFILE_IN_USE");
+
+      const list = await app.inject({ method: "GET", url: `/users?profileId=${profileId}&sort=lastLoginAt`, headers });
+      expect(list.json()).toMatchObject({ total: 1, data: [{ id: userId }] });
+
+      // O meu perfil, com o próprio utilizador
+      const self = { "x-internal-token": signInternalToken({ sub: userId }, secret) };
+      const account = await app.inject({ method: "PATCH", url: "/account", headers: self, payload: { phone: "910000000" } });
+      expect(account.json()).toMatchObject({ id: userId, phone: "910000000" });
+      const wrong = await app.inject({
+        method: "POST",
+        url: "/account/password",
+        headers: self,
+        payload: { currentPassword: "errada", newPassword: "outra-password-1" },
+      });
+      expect(wrong.json().error.code).toBe("INVALID_CURRENT_PASSWORD");
+
+      // Com atividade registada (a alteração acima), o utilizador só pode ser inativado
+      const withActivity = await app.inject({ method: "DELETE", url: `/users/${userId}`, headers });
+      expect(withActivity.json().error.code).toBe("USER_IN_USE");
+
+      const audit = await app.inject({
+        method: "GET",
+        url: `/audit?userId=${userId}&period=24h`,
+        headers,
+      });
+      expect(audit.json()).toMatchObject({ total: 1, data: [{ action: "UPDATE", module: "users" }] });
+      const auditUsers = await app.inject({ method: "GET", url: "/audit/users", headers });
+      expect(auditUsers.json().data).toContainEqual({ id: userId, name: `ZZ Utilizador ${stamp}` });
+    } finally {
+      if (userId) {
+        await prisma.auditLog.deleteMany({ where: { OR: [{ userId }, { entityId: userId }] } });
+        await prisma.user.delete({ where: { id: userId } });
+      }
+      await prisma.auditLog.deleteMany({ where: { entityId: profileId } });
+      await prisma.profile.delete({ where: { id: profileId } });
+    }
+  });
+
+  it("ambientes, serviços, SO e SGBD com Prisma (seed, unicidade, opções e ordenação)", async () => {
+    const admin = await prisma.user.findUniqueOrThrow({ where: { email: "admin@dbahub.local" } });
+    const headers = { "x-internal-token": signInternalToken({ sub: admin.id }, secret) };
+    const get = async (url: string) => (await app.inject({ method: "GET", url, headers })).json();
+
+    // Dados do seed
+    expect((await get("/environments/options")).data).toContainEqual(
+      expect.objectContaining({ name: "Produção", color: "#dc2626" }),
+    );
+    expect((await get("/services?q=agent")).data.map((s: { name: string }) => s.name)).toEqual(["SQL Server Agent"]);
+    const byVendor = await get("/operating-systems?sort=vendor&order=asc&limit=200");
+    expect(byVendor.data[0].vendor.name).toBe("Canonical");
+    expect((await get("/dbms?q=micro")).total).toBe(1); // SQL Server, pelo fornecedor Microsoft
+
+    const dup = await app.inject({
+      method: "POST",
+      url: "/operating-systems",
+      headers,
+      payload: { name: "windows server", version: "2022", vendorId: byVendor.data[0].vendorId },
+    });
+    expect(dup.json().error.code).toBe("OPERATING_SYSTEM_TAKEN");
+
+    // CRUD de um SGBD sem fornecedor
+    const name = `ZZ SGBD ${Date.now()}`;
+    const created = await app.inject({ method: "POST", url: "/dbms", headers, payload: { name } });
+    expect(created.json()).toMatchObject({ name, vendor: null, createdBy: { id: admin.id } });
+    const id: string = created.json().id;
+    const microsoft = await prisma.vendor.findUniqueOrThrow({ where: { name: "Microsoft" } });
+    const patched = await app.inject({ method: "PATCH", url: `/dbms/${id}`, headers, payload: { vendorId: microsoft.id } });
+    expect(patched.json().vendor).toMatchObject({ name: "Microsoft" });
+    const removed = await app.inject({ method: "DELETE", url: `/dbms/${id}`, headers });
+    expect(removed.statusCode).toBe(204);
+    const audit = await prisma.auditLog.findMany({ where: { entityId: id }, orderBy: { occurredAt: "asc" } });
+    expect(audit.map((entry) => entry.action)).toEqual(["CREATE", "UPDATE", "DELETE"]);
+    await prisma.auditLog.deleteMany({ where: { entityId: id } });
+  });
+
+  it("servidores e bancos de dados com Prisma (sublistas, versão atual, ordenação e eliminação)", async () => {
+    const admin = await prisma.user.findUniqueOrThrow({ where: { email: "admin@dbahub.local" } });
+    const headers = { "x-internal-token": signInternalToken({ sub: admin.id }, secret) };
+    const call = (method: "GET" | "POST" | "PATCH" | "DELETE", url: string, payload?: object) =>
+      app.inject({ method, url, headers, ...(payload && { payload }) });
+    const production = await prisma.environment.findUniqueOrThrow({ where: { name: "Produção" } });
+    const [windows, ubuntu] = await Promise.all([
+      prisma.operatingSystem.findFirstOrThrow({ where: { name: "Windows Server", version: "2022" } }),
+      prisma.operatingSystem.findFirstOrThrow({ where: { name: "Ubuntu Server" } }),
+    ]);
+    const sqlServer = await prisma.dbms.findUniqueOrThrow({ where: { name: "SQL Server" } });
+    const backup = await prisma.service.findUniqueOrThrow({ where: { name: "Backup" } });
+
+    const suffix = Date.now();
+    const server = await call("POST", "/servers", {
+      name: `ZZ-SRV-${suffix}`,
+      ipAddress: "192.0.2.10",
+      environmentId: production.id,
+      operatingSystemId: windows.id,
+      cpuCount: 2,
+      coresPerSocket: 4,
+      infraType: "CLOUD",
+    });
+    expect(server.statusCode).toBe(201);
+    const serverId: string = server.json().id;
+    let databaseId = "";
+    try {
+      const database = await call("POST", "/databases", { name: "ZZ ERP", serverId, dbmsId: sqlServer.id, description: "Teste" });
+      expect(database.statusCode).toBe(201);
+      databaseId = database.json().id;
+      expect(database.json()).toMatchObject({ environment: { name: "Produção" }, server: { ipAddress: "192.0.2.10" } });
+
+      // Histórico do SGBD: a primeira é a atual e a nova atual desmarca a anterior (transação)
+      const v1 = await call("POST", `/databases/${databaseId}/dbms-versions`, { version: "15.0", appliedAt: "2024-01-15" });
+      expect(v1.json()).toMatchObject({ isCurrent: true, appliedAt: "2024-01-15T00:00:00.000Z" });
+      await call("POST", `/databases/${databaseId}/dbms-versions`, { version: "16.0", isCurrent: true });
+      const versions = (await call("GET", `/databases/${databaseId}/dbms-versions`)).json().data;
+      // Sem data fica no fim
+      expect(versions.map((v: { version: string; isCurrent: boolean }) => [v.version, v.isCurrent])).toEqual([
+        ["15.0", false],
+        ["16.0", true],
+      ]);
+      await call("POST", `/databases/${databaseId}/os-versions`, { operatingSystemId: ubuntu.id });
+      await call("POST", `/databases/${databaseId}/services`, { serviceId: backup.id, notes: "Diário" });
+      await call("POST", `/databases/${databaseId}/hosted-databases`, { name: "Vendas" });
+      const dupHosted = await call("POST", `/databases/${databaseId}/hosted-databases`, { name: "vendas" });
+      expect(dupHosted.json().error.code).toBe("HOSTED_DATABASE_NAME_TAKEN");
+
+      const listed = (await call("GET", `/databases?serverId=${serverId}&sort=environment&order=asc`)).json();
+      expect(listed.data[0]).toMatchObject({
+        currentDbmsVersion: "16.0",
+        currentOperatingSystem: { name: "Ubuntu Server" },
+        services: [{ name: "Backup" }],
+        hostedDatabaseCount: 1,
+      });
+      expect((await call("GET", `/databases?q=vendas&serverId=${serverId}`)).json().total).toBe(1);
+      expect((await call("GET", `/servers/${serverId}`)).json().databaseCount).toBe(1);
+      expect((await call("DELETE", `/servers/${serverId}`)).json().error.code).toBe("SERVER_IN_USE");
+
+      // Eliminar a versão atual promove a mais recente das restantes
+      const current = versions.find((v: { isCurrent: boolean }) => v.isCurrent);
+      await call("DELETE", `/databases/${databaseId}/dbms-versions/${current.id}`);
+      expect((await call("GET", `/databases/${databaseId}`)).json().currentDbmsVersion).toBe("15.0");
+
+      expect((await call("DELETE", `/databases/${databaseId}`)).statusCode).toBe(204);
+      expect(await prisma.databaseService.count({ where: { databaseId } })).toBe(0);
+      expect(await prisma.hostedDatabase.count({ where: { databaseId } })).toBe(0);
+      databaseId = "";
+      expect((await call("DELETE", `/servers/${serverId}`)).statusCode).toBe(204);
+    } finally {
+      if (databaseId) await prisma.database.deleteMany({ where: { id: databaseId } });
+      await prisma.server.deleteMany({ where: { id: serverId } });
+      await prisma.auditLog.deleteMany({
+        where: { OR: [{ entityId: serverId }, { entityLabel: { startsWith: "ZZ ERP" } }] },
+      });
+    }
+  });
+
+  it("dashboard com Prisma: totais coerentes com as tabelas", async () => {
+    const admin = await prisma.user.findUniqueOrThrow({ where: { email: "admin@dbahub.local" } });
+    const headers = { "x-internal-token": signInternalToken({ sub: admin.id }, secret) };
+    const response = await app.inject({ method: "GET", url: "/dashboard", headers });
+    expect(response.statusCode).toBe(200);
+    const { databases, servers } = response.json();
+    expect(databases.total).toBe(await prisma.database.count({ where: { active: true } }));
+    expect(servers.total).toBe(await prisma.server.count({ where: { active: true } }));
+    const sum = (items: { count: number }[]) => items.reduce((total, item) => total + item.count, 0);
+    expect(sum(databases.byEnvironment)).toBe(databases.total);
+    expect(sum(databases.byDbms)).toBe(databases.total);
+    expect(sum(databases.dbmsVersions)).toBe(databases.total);
+    expect(sum(servers.byOperatingSystem)).toBe(servers.total);
+    // Todos os ambientes ativos aparecem, mesmo sem bancos de dados
+    expect(databases.byEnvironment).toHaveLength(await prisma.environment.count({ where: { active: true } }));
   });
 
   it("guarda e lê imagens em bytea", async () => {

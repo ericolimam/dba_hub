@@ -5,7 +5,7 @@ import { can, type ModuleKey } from "@/lib/session-user";
 import type { NavKey } from "./nav-config";
 import { PageBody, PageHeader } from "./page-header";
 
-type PageKey = Exclude<NavKey, "dashboard" | "catalog" | "registry">;
+type PageKey = Exclude<NavKey, "dashboard" | "catalog" | "registry" | "docs" | "architecture" | "api">;
 
 /** Ecrã de acesso negado, para páginas de módulos sem permissão de "ver". */
 export async function Forbidden() {

@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { ModulePage } from "@/components/layout/module-page";
+import { ServicesTable } from "./services-table";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("nav");
   return { title: t("services") };
 }
 
-export default function Page() {
-  return <ModulePlaceholder page="services" module="services" sprint={4} />;
+export default function ServicesPage() {
+  return (
+    <ModulePage module="services">
+      <ServicesTable />
+    </ModulePage>
+  );
 }

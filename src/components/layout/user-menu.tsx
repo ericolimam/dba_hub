@@ -1,8 +1,9 @@
 "use client";
 
 import { useTransition } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react";
+import { ChevronsUpDownIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,7 +32,7 @@ export function UserMenu() {
             <UserAvatar user={user} className="size-8 rounded-lg" />
             <span className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{user.name}</span>
-              <span className="truncate text-xs text-muted-foreground">{user.profileName}</span>
+              <span className="truncate text-xs text-sidebar-foreground/60">{user.profileName}</span>
             </span>
             <ChevronsUpDownIcon className="ml-auto size-4" />
           </DropdownMenuTrigger>
@@ -43,6 +44,10 @@ export function UserMenu() {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            <DropdownMenuItem render={<Link href="/profile" />}>
+              <UserRoundIcon />
+              {t("myProfile")}
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={() => startTransition(() => logoutAction())}>
               <LogOutIcon />
               {t("logout")}

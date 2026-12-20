@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { listQuerySchema } from "../../../lib/pagination.js";
 import { idParams, nonEmptyPatch } from "../../../lib/validation.js";
-import { requireActor, requirePermission } from "../../../plugins/auth.js";
+import { requireActor, requireAnyPermission, requirePermission } from "../../../plugins/auth.js";
 import { VENDOR_SORT_FIELDS } from "../vendors.repository.js";
 import type { VendorService } from "../vendors.service.js";
 
@@ -19,6 +19,13 @@ export const vendorRoutes: FastifyPluginAsyncZod<{ service: VendorService }> = a
     "/",
     { schema: { querystring: listQuerySchema(VENDOR_SORT_FIELDS) }, preHandler: requirePermission("vendors", "view") },
     async (request) => service.list(request.query),
+  );
+
+  // Para os selects de Sistemas operacionais e SGBD
+  app.get(
+    "/options",
+    { preHandler: requireAnyPermission("vendors.view", "operatingSystems.view", "dbms.view") },
+    async () => ({ data: await service.options() }),
   );
 
   app.get(
