@@ -12,6 +12,7 @@ import { InMemoryOperatingSystemRepository } from "../modules/operating-systems/
 import { InMemoryDbmsRepository } from "../modules/dbms/dbms.in-memory.js";
 import { InMemoryServerRepository } from "../modules/servers/servers.in-memory.js";
 import { InMemoryDatabaseRepository } from "../modules/databases/databases.in-memory.js";
+import { InMemoryNoteRepository } from "../modules/notes/notes.in-memory.js";
 import { InMemoryDashboardRepository } from "../modules/dashboard/dashboard.repository.js";
 import { InMemoryInfrastructureRepository } from "../modules/infrastructure/infrastructure.repository.js";
 import { InMemoryPreferenceRepository } from "../modules/preferences/preferences.repository.js";
@@ -84,8 +85,9 @@ export async function buildTestApp(
     operatingSystems: operatingSystemRepository,
     services: serviceRepository,
   });
+  const authRepository = new InMemoryAuthRepository(Object.values(users));
   const repositories = {
-    authRepository: new InMemoryAuthRepository(Object.values(users)),
+    authRepository,
     auditRepository: new InMemoryAuditRepository(),
     imageRepository: new InMemoryImageRepository(),
     vendorRepository,
@@ -97,6 +99,10 @@ export async function buildTestApp(
     dbmsRepository,
     serverRepository,
     databaseRepository,
+    noteRepository: new InMemoryNoteRepository({
+      users: deps.authRepository ?? authRepository,
+      databases: databaseRepository,
+    }),
     dashboardRepository: new InMemoryDashboardRepository({
       databases: databaseRepository,
       servers: serverRepository,
@@ -150,6 +156,7 @@ export function actorWith(permissions: Permission[] = [], overrides: Partial<Act
     userId: "aaaaaaaa-0000-4000-8000-000000000001",
     name: "Utilizador Teste",
     profileId: ADMIN_PROFILE.id,
+    isAdmin: false,
     permissions: new Set(permissions),
     ...overrides,
   };

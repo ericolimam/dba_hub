@@ -26,6 +26,7 @@ import {
   ServicesTab,
   useHostedDatabaseCount,
 } from "./database-history";
+import { DatabaseNotesTab } from "./database-notes";
 
 type Ref = { id: string; name: string };
 
@@ -39,6 +40,7 @@ export interface Database extends RecordMeta {
   dbms: { id: string; name: string; logoId: string | null };
   description: string | null;
   isBackup: boolean;
+  isReplica: boolean;
   currentDbmsVersion: string | null;
   currentOperatingSystem: { id: string; name: string; version: string; logoId: string | null } | null;
   services: Ref[];
@@ -61,7 +63,7 @@ export interface DbmsOptionData {
   active: boolean;
 }
 
-const TABS = ["details", "hostedDatabases", "dbmsVersions", "osVersions", "services"] as const;
+const TABS = ["details", "hostedDatabases", "dbmsVersions", "osVersions", "services", "notes"] as const;
 export type Tab = (typeof TABS)[number];
 
 const FORM_ID = "database-form";
@@ -94,6 +96,7 @@ export function DatabaseForm({ database, readOnly, onClose, onCreated, initialTa
     dbmsId: z.string().min(1, t("validation.required")),
     description: z.string().max(2000, t("validation.maxLength", { max: 2000 })),
     isBackup: z.boolean(),
+    isReplica: z.boolean(),
     active: z.boolean(),
   });
   type Values = z.infer<typeof schema>;
@@ -106,6 +109,7 @@ export function DatabaseForm({ database, readOnly, onClose, onCreated, initialTa
       dbmsId: database?.dbmsId ?? "",
       description: database?.description ?? "",
       isBackup: database?.isBackup ?? false,
+      isReplica: database?.isReplica ?? false,
       active: database?.active ?? true,
     },
     disabled: readOnly,
@@ -276,27 +280,50 @@ export function DatabaseForm({ database, readOnly, onClose, onCreated, initialTa
               </Field>
             )}
           />
-          <Controller
-            control={form.control}
-            name="isBackup"
-            render={({ field }) => (
-              <Field orientation="horizontal" data-disabled={readOnly || undefined}>
-                <Checkbox
-                  id="database-backup"
-                  checked={field.value}
-                  onCheckedChange={(checked) => field.onChange(checked)}
-                  disabled={readOnly}
-                  aria-describedby="database-backup-description"
-                />
-                <FieldContent>
-                  <FieldLabel htmlFor="database-backup">{t("pages.databases.backup")}</FieldLabel>
-                  <FieldDescription id="database-backup-description">
-                    {t("pages.databases.backupDescription")}
-                  </FieldDescription>
-                </FieldContent>
-              </Field>
-            )}
-          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Controller
+              control={form.control}
+              name="isBackup"
+              render={({ field }) => (
+                <Field orientation="horizontal" data-disabled={readOnly || undefined}>
+                  <Checkbox
+                    id="database-backup"
+                    checked={field.value}
+                    onCheckedChange={(checked) => field.onChange(checked)}
+                    disabled={readOnly}
+                    aria-describedby="database-backup-description"
+                  />
+                  <FieldContent>
+                    <FieldLabel htmlFor="database-backup">{t("pages.databases.backup")}</FieldLabel>
+                    <FieldDescription id="database-backup-description">
+                      {t("pages.databases.backupDescription")}
+                    </FieldDescription>
+                  </FieldContent>
+                </Field>
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="isReplica"
+              render={({ field }) => (
+                <Field orientation="horizontal" data-disabled={readOnly || undefined}>
+                  <Checkbox
+                    id="database-replica"
+                    checked={field.value}
+                    onCheckedChange={(checked) => field.onChange(checked)}
+                    disabled={readOnly}
+                    aria-describedby="database-replica-description"
+                  />
+                  <FieldContent>
+                    <FieldLabel htmlFor="database-replica">{t("pages.databases.replica")}</FieldLabel>
+                    <FieldDescription id="database-replica-description">
+                      {t("pages.databases.replicaDescription")}
+                    </FieldDescription>
+                  </FieldContent>
+                </Field>
+              )}
+            />
+          </div>
           <Controller
             control={form.control}
             name="active"
@@ -321,6 +348,7 @@ export function DatabaseForm({ database, readOnly, onClose, onCreated, initialTa
           {tab === "dbmsVersions" && <DbmsVersionsTab database={database} readOnly={readOnly} />}
           {tab === "osVersions" && <OsVersionsTab database={database} readOnly={readOnly} />}
           {tab === "services" && <ServicesTab database={database} readOnly={readOnly} />}
+          {tab === "notes" && <DatabaseNotesTab databaseId={database.id} />}
         </div>
       )}
     </EntitySheet>

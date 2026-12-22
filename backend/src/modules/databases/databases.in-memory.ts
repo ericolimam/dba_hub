@@ -23,7 +23,7 @@ import type {
 /** O que fica guardado; o resto (servidor, ambiente, SGBD, versões atuais) é calculado na leitura. */
 type StoredDatabase = Pick<
   Database,
-  "id" | "name" | "serverId" | "dbmsId" | "description" | "isBackup" | "active" | "createdAt" | "updatedAt" | "createdBy"
+  "id" | "name" | "serverId" | "dbmsId" | "description" | "isBackup" | "isReplica" | "active" | "createdAt" | "updatedAt" | "createdBy"
 >;
 type StoredOsVersion = Omit<OsVersionEntry, "operatingSystem">;
 type StoredService = Omit<DatabaseServiceEntry, "service">;
@@ -81,7 +81,8 @@ export class InMemoryDatabaseRepository implements DatabaseRepository {
         (!params.environmentId || item.environment.id === params.environmentId) &&
         (!params.dbmsId || item.dbmsId === params.dbmsId) &&
         (!params.serviceId || item.services.some((service) => service.id === params.serviceId)) &&
-        (params.backup === undefined || item.isBackup === params.backup),
+        (params.backup === undefined || item.isBackup === params.backup) &&
+        (params.replica === undefined || item.isReplica === params.replica),
     });
   }
 

@@ -16,7 +16,6 @@
     "search": "Buscar...",
     "filter": "Filtrar",
     "all": "Todos",
-    "clearFilters": "Limpiar filtros",
     "actions": "Acciones",
     "status": "Estado",
     "active": "Activo",
@@ -74,7 +73,15 @@
     "previous": "Página anterior",
     "next": "Página siguiente",
     "resizeColumn": "Redimensionar la columna {column}",
-    "resetWidths": "Restablecer anchos de columna"
+    "resetWidths": "Restablecer anchos de columna",
+    "sort": "Ordenar por",
+    "direction": "Dirección",
+    "ascending": "Ascendente",
+    "descending": "Descendente",
+    "clear": "Limpiar",
+    "back": "Volver a los filtros",
+    "showResults": "{count, plural, one {Ver # registro} other {Ver # registros}}",
+    "noOptions": "No se encontraron opciones."
   },
   "confirm": {
     "deleteTitle": "Eliminar registro",
@@ -146,7 +153,8 @@
         "hostedDatabases": "Bases de datos",
         "dbmsVersions": "Versiones del SGBD",
         "osVersions": "Versiones del SO",
-        "services": "Servicios"
+        "services": "Servicios",
+        "notes": "Notas"
       },
       "history": {
         "dbmsHint": "Historial de versiones del SGBD. La marcada como actual aparece en la lista de bases de datos.",
@@ -186,9 +194,24 @@
         "popupLabel": "{count, plural, =0 {0 bases de datos} one {# base de datos} other {# bases de datos}} en {name}"
       },
       "backup": "Backup",
-      "backupDescription": "Base de datos de backup (por ejemplo, una réplica o una copia de seguridad).",
+      "backupDescription": "Base de datos de backup (por ejemplo, una copia de seguridad).",
+      "replica": "Réplica",
+      "replicaDescription": "Base de datos que es una réplica de otra.",
       "backupYes": "Sí",
-      "backupNo": "No"
+      "backupNo": "No",
+      "notes": {
+        "new": "Nueva nota",
+        "placeholder": "Escriba una nota sobre esta base de datos...",
+        "add": "Añadir nota",
+        "timeline": "Línea de tiempo de las notas",
+        "empty": "Todavía no hay notas.",
+        "edited": "editada",
+        "editField": "Texto de la nota",
+        "editLabel": "Editar nota de {name}, {date}",
+        "deleteLabel": "Eliminar nota de {name}, {date}",
+        "deleteTitle": "Eliminar nota",
+        "deleteDescription": "¿Eliminar esta nota de {name}? Esta acción no se puede deshacer."
+      }
     },
     "servers": {
       "subtitle": "Servidores que alojan las bases de datos",
@@ -370,7 +393,11 @@
         "vendor": "Proveedor",
         "vendorId": "Proveedor (id)",
         "databaseId": "Base de datos (id)",
-        "isBackup": "Backup"
+        "isBackup": "Backup",
+        "isReplica": "Réplica",
+        "content": "Nota",
+        "editedAt": "Editada el",
+        "database": "Base de datos"
       }
     },
     "admin": {
@@ -488,7 +515,9 @@
     "DATABASE_SERVICE_NOT_FOUND": "El servicio no está asociado a esta base de datos.",
     "HOSTED_DATABASE_NAME_TAKEN": "Ya existe una base de datos con este nombre en esta instancia.",
     "HOSTED_DATABASE_NOT_FOUND": "La base de datos no existe.",
-    "PREFERENCE_LIMIT_REACHED": "Ha alcanzado el número máximo de preferencias guardadas."
+    "PREFERENCE_LIMIT_REACHED": "Ha alcanzado el número máximo de preferencias guardadas.",
+    "NOTE_NOT_FOUND": "La nota ya no existe.",
+    "NOTE_NOT_OWNER": "Solo el autor de la nota o un Administrador puede editarla o eliminarla."
   },
   "modules": {
     "environments": "Entornos",
@@ -664,7 +693,8 @@
           "DatabaseDbmsVersion": "Historial de versiones del SGBD de cada base de datos",
           "DatabaseOsVersion": "Historial de versiones del sistema operativo de cada base de datos",
           "HostedDatabase": "Bases de datos existentes en cada instancia",
-          "DatabaseService": "Servicios asociados a cada base de datos"
+          "DatabaseService": "Servicios asociados a cada base de datos",
+          "DatabaseNote": "Notas de los usuarios sobre cada base de datos"
         }
       },
       "interface": {
@@ -792,7 +822,8 @@
       "servers": "Servidores",
       "services": "Servicios",
       "users": "Usuarios",
-      "vendors": "Proveedores"
+      "vendors": "Proveedores",
+      "notifications": "Notificaciones"
     },
     "operations": {
       "account": {
@@ -820,7 +851,7 @@
         "get": "Indicadores del panel (bases de datos y servidores)"
       },
       "databases": {
-        "get": "Listar bases de datos (filtros por servidor, entorno, SGBD, servicio y backup)",
+        "get": "Listar bases de datos (filtros por servidor, entorno, SGBD, servicio, backup y réplica)",
         "post": "Crear una base de datos",
         "getOne": "Obtener una base de datos",
         "patchOne": "Modificar una base de datos (solo los campos enviados)",
@@ -848,6 +879,12 @@
           "post": "Asociar un servicio a una base de datos",
           "patchOne": "Modificar las notas de un servicio asociado",
           "deleteOne": "Desasociar un servicio de una base de datos"
+        },
+        "notes": {
+          "get": "Notas de una base de datos, de la más reciente a la más antigua",
+          "post": "Añadir una nota a una base de datos",
+          "patchOne": "Editar una nota (solo el autor o un Administrador)",
+          "deleteOne": "Eliminar una nota (solo el autor o un Administrador)"
         }
       },
       "dbms": {
@@ -951,7 +988,19 @@
         "options": {
           "get": "Proveedores activos, para listas de selección"
         }
+      },
+      "notifications": {
+        "get": "Notas nuevas que el usuario aún no ha visto",
+        "seen": {
+          "post": "Marcar las notas como vistas hasta una fecha"
+        }
       }
     }
+  },
+  "notifications": {
+    "label": "{count, plural, =0 {Notificaciones} one {Notificaciones: # nota nueva} other {Notificaciones: # notas nuevas}}",
+    "title": "Notas nuevas",
+    "empty": "No hay notas nuevas.",
+    "more": "{count, plural, one {y # nota más} other {y # notas más}}"
   }
 }

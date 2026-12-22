@@ -161,6 +161,35 @@ describe("HTTP /databases", () => {
     expect(byEnv.json().total).toBe(3);
   });
 
+  it("réplica: falso por omissão, editável, independente do backup e registo na auditoria", async () => {
+    const server = await createServer();
+    const erp = await createDatabase(server.id);
+    expect((await request("GET", `/databases/${erp.id}`)).json().isReplica).toBe(false);
+
+    const created = await request("POST", "/databases", {
+      name: "ERP_REPLICA",
+      serverId: server.id,
+      dbmsId: ids.sqlServer,
+      isReplica: true,
+    });
+    expect(created.json()).toMatchObject({ isReplica: true, isBackup: false });
+
+    const patched = await request("PATCH", `/databases/${erp.id}`, { isReplica: true });
+    expect(patched.json()).toMatchObject({ isReplica: true, isBackup: false });
+    expect((await request("PATCH", `/databases/${erp.id}`, { isReplica: "sim" })).statusCode).toBe(400);
+
+    await createDatabase(server.id, "CRM");
+    const names = async (query: string) =>
+      (await request("GET", `/databases?${query}`)).json().data.map((d: { name: string }) => d.name);
+    expect(await names("replica=true&sort=name&order=asc")).toEqual(["ERP", "ERP_REPLICA"]);
+    expect(await names("replica=false")).toEqual(["CRM"]);
+    expect((await names("sort=isReplica&order=asc"))[0]).toBe("CRM");
+    expect((await request("GET", "/databases?replica=sim")).statusCode).toBe(400);
+
+    const updates = ctx.auditRepository.entries.filter((e) => e.action === "UPDATE" && e.entityId === erp.id);
+    expect(updates[0]).toMatchObject({ before: { isReplica: false }, after: { isReplica: true } });
+  });
+
   it("backup: falso por omissão, editável, filtro na lista e registo na auditoria", async () => {
     const server = await createServer();
     const erp = await createDatabase(server.id);

@@ -4,6 +4,8 @@ import { expectAccessible, expectRows, pick, purge, search, sheet, uniqueName, w
 
 const SERVER = uniqueName("SRV").replace(/ /g, "-");
 const DATABASE = uniqueName("ERP");
+// Serviço próprio: os do seed podem ter sido alterados ou eliminados na base de dados em uso
+const SERVICE = uniqueName("Servico");
 
 let restoreColumns: Awaited<ReturnType<typeof withDefaultColumns>> | undefined;
 
@@ -18,10 +20,14 @@ test.afterAll(async ({ browser }) => {
   await restoreColumns?.(page);
   await purge(page, "/databases", "E2E ERP");
   await purge(page, "/servers", "E2E-SRV");
+  await purge(page, "/services", "E2E Servico");
   await page.close();
 });
 
 test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async ({ page }) => {
+  const service = await page.request.post("/api/proxy/services", { data: { name: SERVICE } });
+  expect(service.status()).toBe(201);
+
   // Dashboard antes, para comparar
   await page.goto("/");
   const tile = (label: string) => page.getByRole("link", { name: new RegExp(`^${label}`) });
@@ -59,6 +65,10 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await expect(backup).not.toBeChecked();
   await backup.click();
   await expect(backup).toBeChecked();
+  const replica = sheet(page).getByRole("checkbox", { name: "Réplica" });
+  await expect(replica).not.toBeChecked();
+  await replica.click();
+  await expect(replica).toBeChecked();
   await sheet(page).getByRole("button", { name: "Guardar" }).click();
 
   // Reabre no separador "Bases de dados"
@@ -87,12 +97,12 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await expect(current).toHaveCount(1);
   await expect(current).toContainText("16.0.1");
 
-  // Serviço associado
+  // Serviço associado (criado aqui pela API)
   await sheet(page).getByRole("tab", { name: "Serviços" }).click();
   await sheet(page).getByRole("button", { name: "Associar serviço" }).click();
-  await pick(page, "#database-service", "Backup");
+  await pick(page, "#database-service", SERVICE);
   await sheet(page).getByRole("button", { name: "Guardar" }).click();
-  await expect(sheet(page).locator("tbody").getByText("Backup")).toBeVisible();
+  await expect(sheet(page).locator("tbody").getByText(SERVICE)).toBeVisible();
   await sheet(page).getByRole("button", { name: "Fechar" }).last().click();
   await expect(sheet(page)).toBeHidden();
 
@@ -107,6 +117,19 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
       .data as { name: string }[]).map((item) => item.name);
   expect(await names("true")).toContain(DATABASE);
   expect(await names("false")).not.toContain(DATABASE);
+  const saved = await (await page.request.get(`/api/proxy/databases?q=${encodeURIComponent(DATABASE)}`)).json();
+  expect(saved.data[0].isReplica).toBe(true);
+  await expect(row.getByText("Réplica", { exact: true })).toBeVisible();
+  // Filtro "Réplica" do painel
+  await page.getByRole("button", { name: /^Filtrar/ }).click();
+  for (const [option, count] of [["Não", 0], ["Sim", 1]] as const) {
+    await sheet(page).getByRole("button", { name: /^Réplica/ }).click();
+    await sheet(page).getByRole("button", { name: option, exact: true }).click();
+    await expect(page.locator("main tbody tr").filter({ hasText: DATABASE })).toHaveCount(count);
+  }
+  await sheet(page).getByRole("button", { name: "Limpar" }).click();
+  await sheet(page).getByRole("button", { name: "Fechar" }).click();
+  await expect(sheet(page)).toBeHidden();
   await row.getByRole("button", { name: `2 bases de dados em ${DATABASE}` }).hover();
   const popup = page.locator('[data-slot="hover-card-content"]');
   await expect(popup).toContainText("Bases de dados hospedadas");
@@ -139,13 +162,13 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await firstVersion.focus();
   await expect(versions.getByRole("tooltip")).toBeVisible();
 
-  // ---- Infraestrutura: o serviço Backup mostra o servidor no ambiente Produção ----
+  // ---- Infraestrutura: o serviço mostra o servidor no ambiente Produção ----
   await page.goto("/infrastructure");
   await expect(page.getByText("Escolha um serviço para ver o diagrama")).toBeVisible();
   const combobox = page.getByRole("combobox", { name: "Serviço", exact: true });
   await combobox.click();
-  await combobox.fill("backu");
-  await page.getByRole("option", { name: "Backup" }).click();
+  await combobox.fill(SERVICE.toLowerCase());
+  await page.getByRole("option", { name: SERVICE }).click();
   await expect(page).toHaveURL(/[?&]service=/);
   const node = page.getByRole("region", { name: "Produção" }).getByRole("button", { name: new RegExp(`^${SERVER}`) });
   await expect(node).toContainText("10.123.0.7");
@@ -165,7 +188,7 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Exportar PDF" }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/^infraestrutura-backup-\d{4}-\d{2}-\d{2}\.pdf$/);
+  expect(download.suggestedFilename()).toMatch(/^infraestrutura-e2e-servico-\d+-\d{4}-\d{2}-\d{2}\.pdf$/);
   const pdf = await download.path();
   expect(fs.readFileSync(pdf).subarray(0, 5).toString()).toBe("%PDF-");
 });

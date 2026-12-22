@@ -47,7 +47,7 @@ async function seed() {
   const srv2 = await server("SRV2", ubuntu.id, "CLOUD");
   await server("SRV-OFF", windows.id, "CLOUD", false);
   const database = (name: string, serverId: string, dbmsId: string, active = true) =>
-    ctx.databaseRepository.create({ name, serverId, dbmsId, description: null, isBackup: false, active }, userId);
+    ctx.databaseRepository.create({ name, serverId, dbmsId, description: null, isBackup: false, isReplica: false, active }, userId);
   const erp = await database("ERP", srv1.id, sqlServer.id);
   const crm = await database("CRM", srv1.id, sqlServer.id);
   await database("BI", srv2.id, postgres.id);

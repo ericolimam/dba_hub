@@ -57,7 +57,7 @@ async function seed() {
     isBackup = false,
   ) => {
     const created = await ctx.databaseRepository.create(
-      { name, serverId, dbmsId, description: null, isBackup, active },
+      { name, serverId, dbmsId, description: null, isBackup, isReplica: false, active },
       userId,
     );
     await ctx.databaseRepository.addService(created.id, serviceId, null);

@@ -16,6 +16,8 @@ export interface Database {
   description: string | null;
   /** Banco de dados de backup. */
   isBackup: boolean;
+  /** Réplica de outro banco de dados. */
+  isReplica: boolean;
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -29,7 +31,7 @@ export interface Database {
   hostedDatabaseCount: number;
 }
 
-export const DATABASE_SORT_FIELDS = ["name", "server", "environment", "dbms", "isBackup", "createdAt", "active"] as const;
+export const DATABASE_SORT_FIELDS = ["name", "server", "environment", "dbms", "isBackup", "isReplica", "createdAt", "active"] as const;
 export type DatabaseSort = (typeof DATABASE_SORT_FIELDS)[number];
 
 export interface DatabaseListParams extends ListParams<DatabaseSort> {
@@ -39,6 +41,8 @@ export interface DatabaseListParams extends ListParams<DatabaseSort> {
   serviceId?: string;
   /** Só bancos de backup (true) ou só os restantes (false). */
   backup?: boolean;
+  /** Só réplicas (true) ou só os restantes (false). */
+  replica?: boolean;
 }
 
 export interface DatabaseInput {
@@ -47,6 +51,7 @@ export interface DatabaseInput {
   dbmsId: string;
   description: string | null;
   isBackup: boolean;
+  isReplica: boolean;
   active: boolean;
 }
 
@@ -169,6 +174,7 @@ const select = {
   dbms: { select: { id: true, name: true, logoId: true } },
   description: true,
   isBackup: true,
+  isReplica: true,
   active: true,
   createdAt: true,
   updatedAt: true,
@@ -248,6 +254,7 @@ export class PrismaDatabaseRepository implements DatabaseRepository {
       ...(params.dbmsId && { dbmsId: params.dbmsId }),
       ...(params.serviceId && { services: { some: { serviceId: params.serviceId } } }),
       ...(params.backup !== undefined && { isBackup: params.backup }),
+      ...(params.replica !== undefined && { isReplica: params.replica }),
       ...(params.q && {
         OR: [
           { name: { contains: params.q, mode: "insensitive" } },

@@ -1,8 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { BackupBadge } from "@/components/backup-badge";
+import { ReplicaBadge } from "@/components/replica-badge";
 import { useCommonColumns } from "@/components/data-table/common-columns";
 import { DataTable } from "@/components/data-table/data-table";
 import type { DataTableColumn, DataTableFilter } from "@/components/data-table/types";
@@ -11,6 +14,7 @@ import { EnvironmentBadge } from "@/components/environment-badge";
 import { useCurrentUser } from "@/components/layout/current-user-context";
 import { OperatingSystemLabel } from "@/components/operating-system-label";
 import { useOptions, type NamedOption } from "@/hooks/use-options";
+import { api } from "@/lib/api-client";
 import { can } from "@/lib/session-user";
 import type { EnvironmentOptionData } from "../servers/server-form";
 import { HostedDatabasesHover } from "./hosted-databases-hover";
@@ -31,6 +35,19 @@ export function DatabasesTable() {
   const [open, setOpen] = useState<Database | null | undefined>(undefined);
   const [readOnly, setReadOnly] = useState(false);
   const [justCreated, setJustCreated] = useState(false);
+  // Aberto a partir do sino (/databases?database=<id>): mostra logo o separador das notas
+  const linkedId = useSearchParams().get("database");
+  const linked = useQuery({
+    queryKey: ["/databases", linkedId, "record"],
+    queryFn: () => api.get<Database>(`/databases/${linkedId}`),
+    enabled: linkedId !== null,
+  });
+  const fromLink = open === undefined && linkedId !== null ? linked.data : undefined;
+  const current = fromLink ?? open;
+  const close = () => {
+    setOpen(undefined);
+    if (linkedId !== null) window.history.replaceState(null, "", "/databases");
+  };
 
   const columns = useMemo<DataTableColumn<Database>[]>(
     () => [
@@ -84,6 +101,13 @@ export function DatabasesTable() {
           ) : (
             <span className="text-muted-foreground">—</span>
           ),
+      },
+      {
+        id: "isReplica",
+        header: t("pages.databases.replica"),
+        sortKey: "isReplica",
+        groupValue: (row) => (row.isReplica ? t("pages.databases.backupYes") : t("pages.databases.backupNo")),
+        cell: (row) => (row.isReplica ? <ReplicaBadge /> : <span className="text-muted-foreground">—</span>),
       },
       {
         id: "hostedDatabaseCount",
@@ -152,6 +176,14 @@ export function DatabasesTable() {
         ],
       },
       {
+        id: "replica",
+        label: t("pages.databases.replica"),
+        options: [
+          { value: "true", label: t("pages.databases.backupYes") },
+          { value: "false", label: t("pages.databases.backupNo") },
+        ],
+      },
+      {
         id: "environmentId",
         label: t("pages.databases.environment"),
         options: (environments.data ?? []).map((environment) => ({ value: environment.id, label: environment.name })),
@@ -190,13 +222,13 @@ export function DatabasesTable() {
         canDelete={canDelete}
       />
       <DatabaseForm
-        key={open === undefined ? "closed" : (open?.id ?? "new")}
-        database={open}
-        readOnly={readOnly}
-        onClose={() => setOpen(undefined)}
+        key={current === undefined ? "closed" : (current?.id ?? "new")}
+        database={current}
+        readOnly={fromLink ? !canEdit : readOnly}
+        onClose={close}
         // Acabado de criar: reabre no separador das bases de dados (se puder editar)
         onCreated={(created) => (setReadOnly(!canEdit), setJustCreated(canEdit), setOpen(created))}
-        initialTab={justCreated ? "hostedDatabases" : "details"}
+        initialTab={fromLink ? "notes" : justCreated ? "hostedDatabases" : "details"}
       />
     </>
   );

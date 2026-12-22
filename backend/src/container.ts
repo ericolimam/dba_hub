@@ -13,6 +13,7 @@ import { PrismaServerRepository } from "./modules/servers/servers.repository.js"
 import { PrismaDatabaseRepository } from "./modules/databases/databases.repository.js";
 import { PrismaDashboardRepository } from "./modules/dashboard/dashboard.repository.js";
 import { PrismaInfrastructureRepository } from "./modules/infrastructure/infrastructure.repository.js";
+import { PrismaNoteRepository } from "./modules/notes/notes.repository.js";
 import { PrismaPreferenceRepository } from "./modules/preferences/preferences.repository.js";
 import { PrismaVendorRepository } from "./modules/vendors/vendors.repository.js";
 
@@ -31,6 +32,7 @@ export function createPrismaDeps(prisma: PrismaClient): AppDeps {
     dbmsRepository: new PrismaDbmsRepository(prisma),
     serverRepository: new PrismaServerRepository(prisma),
     databaseRepository: new PrismaDatabaseRepository(prisma),
+    noteRepository: new PrismaNoteRepository(prisma),
     dashboardRepository: new PrismaDashboardRepository(prisma),
     infrastructureRepository: new PrismaInfrastructureRepository(prisma),
     preferenceRepository: new PrismaPreferenceRepository(prisma),

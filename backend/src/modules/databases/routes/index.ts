@@ -27,11 +27,13 @@ const fields = z.object({
   dbmsId: z.uuid(),
   description: optionalText(2000),
   isBackup: z.boolean(),
+  isReplica: z.boolean(),
   active: z.boolean(),
 });
 const createBody = fields.extend({
   description: optionalText(2000).default(null),
   isBackup: z.boolean().default(false),
+  isReplica: z.boolean().default(false),
   active: z.boolean().default(true),
 });
 const listQuery = listQuerySchema(DATABASE_SORT_FIELDS).extend({
@@ -40,6 +42,10 @@ const listQuery = listQuerySchema(DATABASE_SORT_FIELDS).extend({
   dbmsId: z.uuid().optional(),
   serviceId: z.uuid().optional(),
   backup: z
+    .enum(["true", "false"])
+    .transform((value) => value === "true")
+    .optional(),
+  replica: z
     .enum(["true", "false"])
     .transform((value) => value === "true")
     .optional(),

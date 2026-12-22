@@ -8,6 +8,8 @@ export interface Actor {
   userId: string;
   name: string;
   profileId: string;
+  /** Tem o perfil de sistema (Administrador). */
+  isAdmin: boolean;
   permissions: ReadonlySet<Permission>;
 }
 
@@ -45,6 +47,7 @@ export class AuthService {
       userId: user.id,
       name: user.name,
       profileId: user.profile.id,
+      isAdmin: user.profile.isSystem,
       permissions: new Set(this.permissionsOf(user)),
     };
   }

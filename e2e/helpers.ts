@@ -40,6 +40,8 @@ export async function search(page: Page, text: string) {
 export async function expectRows(page: Page, text: string, count: number) {
   await search(page, text);
   await expect(page.locator("main tbody tr").filter({ hasText: text })).toHaveCount(count);
+  // A linha já podia estar visível antes da pesquisa: espera que as restantes desapareçam
+  if (count > 0) await expect(page.locator("main tbody tr")).toHaveCount(count);
 }
 
 /** Apaga pela lista todos os registos cuja primeira coluna contém o texto. */

@@ -16,7 +16,6 @@
     "search": "Search...",
     "filter": "Filter",
     "all": "All",
-    "clearFilters": "Clear filters",
     "actions": "Actions",
     "status": "Status",
     "active": "Active",
@@ -74,7 +73,15 @@
     "previous": "Previous page",
     "next": "Next page",
     "resizeColumn": "Resize column {column}",
-    "resetWidths": "Reset column widths"
+    "resetWidths": "Reset column widths",
+    "sort": "Sort by",
+    "direction": "Direction",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "clear": "Clear",
+    "back": "Back to filters",
+    "showResults": "{count, plural, one {View # record} other {View # records}}",
+    "noOptions": "No options found."
   },
   "confirm": {
     "deleteTitle": "Delete record",
@@ -146,7 +153,8 @@
         "hostedDatabases": "Databases",
         "dbmsVersions": "DBMS versions",
         "osVersions": "OS versions",
-        "services": "Services"
+        "services": "Services",
+        "notes": "Notes"
       },
       "history": {
         "dbmsHint": "DBMS version history. The one marked as current is shown in the database list.",
@@ -186,9 +194,24 @@
         "popupLabel": "{count, plural, =0 {0 databases} one {# database} other {# databases}} in {name}"
       },
       "backup": "Backup",
-      "backupDescription": "Backup database (for example, a replica or a standby copy).",
+      "backupDescription": "Backup database (for example, a standby copy).",
+      "replica": "Replica",
+      "replicaDescription": "Database that is a replica of another one.",
       "backupYes": "Yes",
-      "backupNo": "No"
+      "backupNo": "No",
+      "notes": {
+        "new": "New note",
+        "placeholder": "Write a note about this database...",
+        "add": "Add note",
+        "timeline": "Notes timeline",
+        "empty": "There are no notes yet.",
+        "edited": "edited",
+        "editField": "Note text",
+        "editLabel": "Edit note by {name}, {date}",
+        "deleteLabel": "Delete note by {name}, {date}",
+        "deleteTitle": "Delete note",
+        "deleteDescription": "Delete this note by {name}? This action cannot be undone."
+      }
     },
     "servers": {
       "subtitle": "Servers hosting the databases",
@@ -370,7 +393,11 @@
         "vendor": "Vendor",
         "vendorId": "Vendor (id)",
         "databaseId": "Database (id)",
-        "isBackup": "Backup"
+        "isBackup": "Backup",
+        "isReplica": "Replica",
+        "content": "Note",
+        "editedAt": "Edited at",
+        "database": "Database"
       }
     },
     "admin": {
@@ -488,7 +515,9 @@
     "DATABASE_SERVICE_NOT_FOUND": "The service is not linked to this database.",
     "HOSTED_DATABASE_NAME_TAKEN": "A database with this name already exists in this instance.",
     "HOSTED_DATABASE_NOT_FOUND": "The database does not exist.",
-    "PREFERENCE_LIMIT_REACHED": "You have reached the maximum number of saved preferences."
+    "PREFERENCE_LIMIT_REACHED": "You have reached the maximum number of saved preferences.",
+    "NOTE_NOT_FOUND": "The note no longer exists.",
+    "NOTE_NOT_OWNER": "Only the note's owner or an Administrator can edit or delete it."
   },
   "modules": {
     "environments": "Environments",
@@ -664,7 +693,8 @@
           "DatabaseDbmsVersion": "DBMS version history of each database",
           "DatabaseOsVersion": "Operating system version history of each database",
           "HostedDatabase": "Databases that exist in each database instance",
-          "DatabaseService": "Services linked to each database"
+          "DatabaseService": "Services linked to each database",
+          "DatabaseNote": "User notes about each database"
         }
       },
       "interface": {
@@ -792,7 +822,8 @@
       "servers": "Servers",
       "services": "Services",
       "users": "Users",
-      "vendors": "Vendors"
+      "vendors": "Vendors",
+      "notifications": "Notifications"
     },
     "operations": {
       "account": {
@@ -820,7 +851,7 @@
         "get": "Dashboard indicators (databases and servers)"
       },
       "databases": {
-        "get": "List databases (filters by server, environment, DBMS, service and backup)",
+        "get": "List databases (filters by server, environment, DBMS, service, backup and replica)",
         "post": "Create a database",
         "getOne": "Get a database",
         "patchOne": "Update a database (only the fields sent)",
@@ -848,6 +879,12 @@
           "post": "Link a service to a database",
           "patchOne": "Update the notes of a linked service",
           "deleteOne": "Unlink a service from a database"
+        },
+        "notes": {
+          "get": "Notes of a database, newest first",
+          "post": "Add a note to a database",
+          "patchOne": "Edit a note (owner or Administrator only)",
+          "deleteOne": "Delete a note (owner or Administrator only)"
         }
       },
       "dbms": {
@@ -951,7 +988,19 @@
         "options": {
           "get": "Active vendors, for selection lists"
         }
+      },
+      "notifications": {
+        "get": "New notes the user has not seen yet",
+        "seen": {
+          "post": "Mark notes as seen up to a date"
+        }
       }
     }
+  },
+  "notifications": {
+    "label": "{count, plural, =0 {Notifications} one {Notifications: # new note} other {Notifications: # new notes}}",
+    "title": "New notes",
+    "empty": "There are no new notes.",
+    "more": "{count, plural, one {and # more note} other {and # more notes}}"
   }
 }

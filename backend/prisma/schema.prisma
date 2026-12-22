@@ -96,6 +96,8 @@ model User {
   photoId      String?   @map("photo_id") @db.Uuid
   profileId    String    @map("profile_id") @db.Uuid
   lastLoginAt  DateTime? @map("last_login_at")
+  /// Notas criadas depois desta data aparecem no sino
+  notesSeenAt  DateTime  @default(now()) @map("notes_seen_at")
   active       Boolean   @default(true)
   createdAt    DateTime  @default(now()) @map("created_at")
   createdById  String?   @map("created_by_id") @db.Uuid
@@ -118,6 +120,7 @@ model User {
   createdDbmsVersions     DatabaseDbmsVersion[] @relation("DbmsVersionCreatedBy")
   createdOsVersions       DatabaseOsVersion[]   @relation("OsVersionCreatedBy")
   createdHostedDatabases  HostedDatabase[]      @relation("HostedDatabaseCreatedBy")
+  databaseNotes           DatabaseNote[]        @relation("DatabaseNoteCreatedBy")
   auditLogs               AuditLog[]
   preferences             UserPreference[]
 
@@ -291,8 +294,10 @@ model Database {
   serverId    String   @map("server_id") @db.Uuid
   dbmsId      String   @map("dbms_id") @db.Uuid
   description String?
-  /// Banco de dados de backup (ex.: réplica ou servidor de cópias)
+  /// Banco de dados de backup (ex.: servidor de cópias)
   isBackup    Boolean  @default(false) @map("is_backup")
+  /// Réplica de outro banco de dados
+  isReplica   Boolean  @default(false) @map("is_replica")
   active      Boolean  @default(true)
   createdAt   DateTime @default(now()) @map("created_at")
   createdById String?  @map("created_by_id") @db.Uuid
@@ -305,6 +310,7 @@ model Database {
   osVersions      DatabaseOsVersion[]
   services        DatabaseService[]
   hostedDatabases HostedDatabase[]
+  notes           DatabaseNote[]
 
   @@unique([serverId, name])
   @@index([dbmsId])
@@ -378,4 +384,22 @@ model DatabaseService {
   @@id([databaseId, serviceId])
   @@index([serviceId])
   @@map("database_services")
+}
+
+/// Nota de um utilizador sobre um banco de dados (separador "Notas")
+model DatabaseNote {
+  id          String    @id @default(uuid()) @db.Uuid
+  databaseId  String    @map("database_id") @db.Uuid
+  content     String
+  createdAt   DateTime  @default(now()) @map("created_at")
+  createdById String?   @map("created_by_id") @db.Uuid
+  /// null enquanto a nota não for editada
+  editedAt    DateTime? @map("edited_at")
+
+  database  Database @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+  createdBy User?    @relation("DatabaseNoteCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([databaseId, createdAt])
+  @@index([createdAt])
+  @@map("database_notes")
 }

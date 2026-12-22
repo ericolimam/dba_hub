@@ -40,6 +40,9 @@ import { serverRoutes } from "./modules/servers/routes/index.js";
 import type { DatabaseRepository } from "./modules/databases/databases.repository.js";
 import { DatabaseService } from "./modules/databases/databases.service.js";
 import { databaseRoutes } from "./modules/databases/routes/index.js";
+import type { NoteRepository } from "./modules/notes/notes.repository.js";
+import { NoteService } from "./modules/notes/notes.service.js";
+import { databaseNoteRoutes, notificationRoutes } from "./modules/notes/routes/index.js";
 import type { DashboardRepository } from "./modules/dashboard/dashboard.repository.js";
 import { DashboardService } from "./modules/dashboard/dashboard.service.js";
 import { dashboardRoutes } from "./modules/dashboard/routes/index.js";
@@ -72,6 +75,7 @@ export interface AppDeps {
   dbmsRepository: DbmsRepository;
   serverRepository: ServerRepository;
   databaseRepository: DatabaseRepository;
+  noteRepository: NoteRepository;
   dashboardRepository: DashboardRepository;
   infrastructureRepository: InfrastructureRepository;
   preferenceRepository: PreferenceRepository;
@@ -146,16 +150,17 @@ export function buildApp(deps: AppDeps, config: AppConfig) {
   app.register(dbmsRoutes, { prefix: "/dbms", service: dbmsService });
   const serverService = new ServerService(deps.serverRepository, environmentService, operatingSystemService, auditService);
   app.register(serverRoutes, { prefix: "/servers", service: serverService });
-  app.register(databaseRoutes, {
-    prefix: "/databases",
-    service: new DatabaseService(deps.databaseRepository, {
-      servers: serverService,
-      dbms: dbmsService,
-      operatingSystems: operatingSystemService,
-      services: serviceService,
-      audit: auditService,
-    }),
+  const databaseService = new DatabaseService(deps.databaseRepository, {
+    servers: serverService,
+    dbms: dbmsService,
+    operatingSystems: operatingSystemService,
+    services: serviceService,
+    audit: auditService,
   });
+  app.register(databaseRoutes, { prefix: "/databases", service: databaseService });
+  const noteService = new NoteService(deps.noteRepository, databaseService, auditService, now);
+  app.register(databaseNoteRoutes, { prefix: "/databases", service: noteService });
+  app.register(notificationRoutes, { prefix: "/notifications", service: noteService });
 
   app.register(dashboardRoutes, { prefix: "/dashboard", service: new DashboardService(deps.dashboardRepository) });
   app.register(infrastructureRoutes, {

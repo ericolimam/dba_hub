@@ -18,6 +18,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { DocsMenu } from "./docs-menu";
 import { breadcrumbFor } from "./nav-config";
+import { NotificationsBell } from "./notifications-bell";
 
 export function Topbar() {
   const t = useTranslations();
@@ -47,6 +48,7 @@ export function Topbar() {
         </BreadcrumbList>
       </Breadcrumb>
       <div className="flex items-center gap-0.5">
+        <NotificationsBell />
         <LanguageSwitcher />
         <ThemeToggle />
         <DocsMenu />

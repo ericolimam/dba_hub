@@ -9,6 +9,7 @@ import { createPrismaDeps } from "./container.js";
 import { signInternalToken } from "./lib/internal-token.js";
 import { ALL_PERMISSIONS, MODULES, fullAccess } from "./shared/modules.js";
 import { PNG_1X1, multipartFile } from "./test/helpers.js";
+import { PrismaNoteRepository } from "./modules/notes/notes.repository.js";
 
 const prisma = new PrismaClient();
 const secret = process.env.INTERNAL_TOKEN_SECRET!;
@@ -193,7 +194,15 @@ describe("integração com PostgreSQL", () => {
     expect((await get("/environments/options")).data).toContainEqual(
       expect.objectContaining({ name: "Produção", color: "#dc2626" }),
     );
-    expect((await get("/services?q=agent")).data.map((s: { name: string }) => s.name)).toEqual(["SQL Server Agent"]);
+    // Serviço próprio: os do seed podem ter sido alterados ou eliminados na base de dados em uso
+    const serviceName = `ZZ Serviço ${Date.now()}`;
+    const service = await prisma.service.create({ data: { name: serviceName } });
+    try {
+      const found = await get(`/services?q=${encodeURIComponent(serviceName.toLowerCase())}`);
+      expect(found.data.map((s: { name: string }) => s.name)).toEqual([serviceName]);
+    } finally {
+      await prisma.service.delete({ where: { id: service.id } });
+    }
     const byVendor = await get("/operating-systems?sort=vendor&order=asc&limit=200");
     expect(byVendor.data[0].vendor.name).toBe("Canonical");
     expect((await get("/dbms?q=micro")).total).toBe(1); // SQL Server, pelo fornecedor Microsoft
@@ -232,7 +241,6 @@ describe("integração com PostgreSQL", () => {
       prisma.operatingSystem.findFirstOrThrow({ where: { name: "Ubuntu Server" } }),
     ]);
     const sqlServer = await prisma.dbms.findUniqueOrThrow({ where: { name: "SQL Server" } });
-    const backup = await prisma.service.findUniqueOrThrow({ where: { name: "Backup" } });
 
     const suffix = Date.now();
     const server = await call("POST", "/servers", {
@@ -247,6 +255,7 @@ describe("integração com PostgreSQL", () => {
     expect(server.statusCode).toBe(201);
     const serverId: string = server.json().id;
     let databaseId = "";
+    const service = await prisma.service.create({ data: { name: `ZZ Serviço ${suffix}` } });
     try {
       const database = await call("POST", "/databases", { name: "ZZ ERP", serverId, dbmsId: sqlServer.id, description: "Teste" });
       expect(database.statusCode).toBe(201);
@@ -264,7 +273,7 @@ describe("integração com PostgreSQL", () => {
         ["16.0", true],
       ]);
       await call("POST", `/databases/${databaseId}/os-versions`, { operatingSystemId: ubuntu.id });
-      await call("POST", `/databases/${databaseId}/services`, { serviceId: backup.id, notes: "Diário" });
+      await call("POST", `/databases/${databaseId}/services`, { serviceId: service.id, notes: "Diário" });
       await call("POST", `/databases/${databaseId}/hosted-databases`, { name: "Vendas" });
       const dupHosted = await call("POST", `/databases/${databaseId}/hosted-databases`, { name: "vendas" });
       expect(dupHosted.json().error.code).toBe("HOSTED_DATABASE_NAME_TAKEN");
@@ -273,7 +282,7 @@ describe("integração com PostgreSQL", () => {
       expect(listed.data[0]).toMatchObject({
         currentDbmsVersion: "16.0",
         currentOperatingSystem: { name: "Ubuntu Server" },
-        services: [{ name: "Backup" }],
+        services: [{ name: service.name }],
         hostedDatabaseCount: 1,
       });
       expect((await call("GET", `/databases?q=vendas&serverId=${serverId}`)).json().total).toBe(1);
@@ -293,9 +302,62 @@ describe("integração com PostgreSQL", () => {
     } finally {
       if (databaseId) await prisma.database.deleteMany({ where: { id: databaseId } });
       await prisma.server.deleteMany({ where: { id: serverId } });
+      await prisma.service.delete({ where: { id: service.id } });
       await prisma.auditLog.deleteMany({
         where: { OR: [{ entityId: serverId }, { entityLabel: { startsWith: "ZZ ERP" } }] },
       });
+    }
+  });
+
+  it("notas e notificações com Prisma (repositório, com um utilizador temporário)", async () => {
+    const stamp = Date.now();
+    const repository = new PrismaNoteRepository(prisma);
+    const [environment, os, dbms, profile] = await Promise.all([
+      prisma.environment.findFirstOrThrow(),
+      prisma.operatingSystem.findFirstOrThrow(),
+      prisma.dbms.findFirstOrThrow(),
+      prisma.profile.findFirstOrThrow(),
+    ]);
+    const user = await prisma.user.create({
+      data: { name: "ZZ Notas", email: `zz-notas-${stamp}@test.local`, passwordHash: "x", profileId: profile.id, active: false },
+    });
+    const server = await prisma.server.create({
+      data: {
+        name: `ZZ-NOTAS-${stamp}`,
+        ipAddress: "192.0.2.11",
+        environmentId: environment.id,
+        operatingSystemId: os.id,
+        cpuCount: 1,
+        coresPerSocket: 1,
+        infraType: "CLOUD",
+      },
+    });
+    const mine = async () =>
+      (await repository.unseen(user.id, 50)).data.filter((note) => note.createdBy?.id === user.id).map((n) => n.content);
+    try {
+      const database = await prisma.database.create({ data: { name: "ZZ Notas", serverId: server.id, dbmsId: dbms.id } });
+      const first = await repository.create(database.id, "Um", user.id);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      await repository.create(database.id, "Dois", user.id);
+      expect((await repository.list(database.id)).map((note) => note.content)).toEqual(["Dois", "Um"]);
+      expect(await mine()).toEqual(["Dois", "Um"]);
+
+      await repository.markSeen(user.id, first.createdAt);
+      expect(await mine()).toEqual(["Dois"]);
+      await repository.markSeen(user.id, new Date(0)); // não anda para trás
+      expect(await mine()).toEqual(["Dois"]);
+
+      const edited = await repository.update(first.id, "Um (rev.)", new Date());
+      expect(edited).toMatchObject({ content: "Um (rev.)", database: { name: "ZZ Notas" } });
+      expect(await repository.find(server.id, first.id)).toBeNull();
+
+      // As notas desaparecem com o banco de dados
+      await prisma.database.delete({ where: { id: database.id } });
+      expect(await prisma.databaseNote.count({ where: { databaseId: database.id } })).toBe(0);
+    } finally {
+      await prisma.database.deleteMany({ where: { serverId: server.id } });
+      await prisma.server.delete({ where: { id: server.id } });
+      await prisma.user.delete({ where: { id: user.id } });
     }
   });
 

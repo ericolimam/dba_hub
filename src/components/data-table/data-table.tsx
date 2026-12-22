@@ -20,7 +20,6 @@ import {
   PlusIcon,
   RotateCcwIcon,
   SearchIcon,
-  SlidersHorizontalIcon,
   SquarePenIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -47,6 +46,7 @@ import { useErrorMessage } from "@/hooks/use-error-message";
 import { api, buildQuery, type Paginated } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { ConfirmDialog } from "./confirm-dialog";
+import { FilterDrawer } from "./filter-drawer";
 import { groupRows, pageRange } from "./group-rows";
 import type { DataTableColumn, DataTableFilter, SortState, ViewMode } from "./types";
 import { clampWidth, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH, type ColumnWidths } from "./use-column-widths";
@@ -173,7 +173,6 @@ export function DataTable<T extends { id: string }>({
     [rows, groupColumn],
   );
   const hasActions = Boolean(onEdit || canDelete);
-  const activeFilterCount = Object.keys(filterValues).length;
   const selected = rows.find((row) => row.id === selectedId) ?? null;
   // Depois do primeiro redimensionamento, a tabela passa a ter larguras fixas (table-layout: fixed).
   const resized = visibleColumns.some((column) => widths[column.id] !== undefined);
@@ -324,39 +323,20 @@ export function DataTable<T extends { id: string }>({
           </div>
 
           {filters.length > 0 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
-                <SlidersHorizontalIcon />
-                {t("common.filter")}
-                {activeFilterCount > 0 && <Badge className="h-4 min-w-4 px-1">{activeFilterCount}</Badge>}
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                {filters.map((filter) => (
-                  <DropdownMenuGroup key={filter.id}>
-                    <DropdownMenuLabel>{filter.label}</DropdownMenuLabel>
-                    <DropdownMenuRadioGroup
-                      value={filterValues[filter.id] ?? ""}
-                      onValueChange={(value) => setFilter(filter.id, String(value))}
-                    >
-                      <DropdownMenuRadioItem value="">{t("common.all")}</DropdownMenuRadioItem>
-                      {filter.options.map((option) => (
-                        <DropdownMenuRadioItem key={option.value} value={option.value}>
-                          {option.label}
-                        </DropdownMenuRadioItem>
-                      ))}
-                    </DropdownMenuRadioGroup>
-                  </DropdownMenuGroup>
-                ))}
-                {activeFilterCount > 0 && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => (setPage(0), setFilterValues({}))}>
-                      {t("common.clearFilters")}
-                    </DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <FilterDrawer
+              filters={filters}
+              values={filterValues}
+              onChange={setFilter}
+              sortOptions={columns.flatMap((column) =>
+                column.sortKey ? [{ key: column.sortKey, label: column.header }] : [],
+              )}
+              sort={sort}
+              defaultSort={defaultSort}
+              onSortChange={(value) => (setPage(0), setSort(value))}
+              onClear={() => (setPage(0), setFilterValues({}), setSort(defaultSort))}
+              total={total}
+              updating={query.isPlaceholderData}
+            />
           )}
 
           <DropdownMenu>
