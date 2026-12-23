@@ -8,6 +8,7 @@ import { InMemoryProfileRepository } from "../modules/profiles/profiles.in-memor
 import { InMemoryUserRepository } from "../modules/users/users.in-memory.js";
 import { InMemoryEnvironmentRepository } from "../modules/environments/environments.in-memory.js";
 import { InMemoryServiceRepository } from "../modules/services/services.in-memory.js";
+import { InMemoryApplicationRepository } from "../modules/applications/applications.in-memory.js";
 import { InMemoryOperatingSystemRepository } from "../modules/operating-systems/operating-systems.in-memory.js";
 import { InMemoryDbmsRepository } from "../modules/dbms/dbms.in-memory.js";
 import { InMemoryServerRepository } from "../modules/servers/servers.in-memory.js";
@@ -76,6 +77,7 @@ export async function buildTestApp(
   const vendorRepository = new InMemoryVendorRepository();
   const environmentRepository = new InMemoryEnvironmentRepository();
   const serviceRepository = new InMemoryServiceRepository();
+  const applicationRepository = new InMemoryApplicationRepository();
   const operatingSystemRepository = new InMemoryOperatingSystemRepository(vendorRepository);
   const dbmsRepository = new InMemoryDbmsRepository(vendorRepository);
   const serverRepository = new InMemoryServerRepository(environmentRepository, operatingSystemRepository);
@@ -84,6 +86,7 @@ export async function buildTestApp(
     dbms: dbmsRepository,
     operatingSystems: operatingSystemRepository,
     services: serviceRepository,
+    applications: applicationRepository,
   });
   const authRepository = new InMemoryAuthRepository(Object.values(users));
   const repositories = {
@@ -95,6 +98,7 @@ export async function buildTestApp(
     userRepository: new InMemoryUserRepository(profileRepository),
     environmentRepository,
     serviceRepository,
+    applicationRepository,
     operatingSystemRepository,
     dbmsRepository,
     serverRepository,
@@ -112,6 +116,7 @@ export async function buildTestApp(
       databases: databaseRepository,
       servers: serverRepository,
       services: serviceRepository,
+      applications: applicationRepository,
     }),
     preferenceRepository: new InMemoryPreferenceRepository(),
   };

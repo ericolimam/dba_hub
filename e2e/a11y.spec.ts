@@ -12,6 +12,7 @@ const PAGES = [
   ["/dbms", "SGBD"],
   ["/vendors", "Fornecedores"],
   ["/services", "Serviços"],
+  ["/applications", "Aplicações"],
   ["/admin/users", "Utilizadores"],
   ["/admin/profiles", "Perfis de acesso"],
   ["/admin/audit", "Auditoria"],

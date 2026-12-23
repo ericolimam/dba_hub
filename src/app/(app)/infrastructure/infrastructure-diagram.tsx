@@ -15,6 +15,7 @@ import {
   hostedCount,
   readableOn,
   type InfrastructureEnvironment,
+  type InfrastructureKind,
   type InfrastructureMap,
   type InfrastructureServer,
 } from "./types";
@@ -26,21 +27,23 @@ const STATION_Y = 30;
 const NEUTRAL = "var(--color-muted-foreground)";
 
 /**
- * Diagrama do serviço: o serviço no topo, uma linha por ambiente (na cor do ambiente)
+ * Diagrama do serviço (ou da aplicação): o serviço no topo, uma linha por ambiente (na cor do ambiente)
  * e uma estação por servidor. Passar o rato (ou focar) num servidor mostra as bases hospedadas.
  */
 export function InfrastructureDiagram({ map }: { map: InfrastructureMap }) {
   const t = useTranslations("pages.infrastructure");
-  const { environments, totals } = map;
+  const { environments, totals, kind } = map;
 
   return (
-    <figure className="flex flex-col" aria-label={t("diagramLabel", { service: map.service.name })}>
+    <figure className="flex flex-col" aria-label={t("diagramLabel", { name: map.subject.name, kind })}>
       {/* Serviço */}
       <div className="border-brand flex max-w-full items-center gap-3 self-start rounded-lg border-l-4 bg-[#141414] px-4 py-2.5 text-white shadow-sm">
         <WaypointsIcon className="text-brand size-5 shrink-0" aria-hidden />
         <div className="min-w-0">
-          <p className="text-[11px] tracking-wide text-white/70 uppercase">{t("service")}</p>
-          <p className="font-heading truncate text-base font-semibold">{map.service.name}</p>
+          <p className="text-[11px] tracking-wide text-white/70 uppercase">
+            {kind === "application" ? t("application") : t("service")}
+          </p>
+          <p className="font-heading truncate text-base font-semibold">{map.subject.name}</p>
         </div>
         <p className="ml-4 hidden text-xs text-white/75 sm:block">
           {t("summary", {
@@ -48,6 +51,7 @@ export function InfrastructureDiagram({ map }: { map: InfrastructureMap }) {
             servers: totals.servers,
             databases: totals.databases,
             hosted: totals.hostedDatabases,
+            kind,
           })}
         </p>
       </div>
@@ -64,6 +68,7 @@ export function InfrastructureDiagram({ map }: { map: InfrastructureMap }) {
           <EnvironmentLine
             key={environment.id}
             environment={environment}
+            kind={kind}
             first={index === 0}
             last={index === environments.length - 1}
           />
@@ -75,10 +80,12 @@ export function InfrastructureDiagram({ map }: { map: InfrastructureMap }) {
 
 function EnvironmentLine({
   environment,
+  kind,
   first,
   last,
 }: {
   environment: InfrastructureEnvironment;
+  kind: InfrastructureKind;
   first: boolean;
   last: boolean;
 }) {
@@ -131,7 +138,7 @@ function EnvironmentLine({
               className="absolute h-0.5"
               style={{ left: LINE_X + 7, width: 44 - LINE_X - 7, top: STATION_Y - 1, background: environment.color }}
             />
-            <ServerNode server={server} color={environment.color} />
+            <ServerNode server={server} color={environment.color} kind={kind} />
           </li>
         ))}
       </ol>
@@ -139,7 +146,7 @@ function EnvironmentLine({
   );
 }
 
-function ServerNode({ server, color }: { server: InfrastructureServer; color: string }) {
+function ServerNode({ server, color, kind }: { server: InfrastructureServer; color: string; kind: InfrastructureKind }) {
   const t = useTranslations("pages.infrastructure");
   const tDatabases = useTranslations("pages.databases");
   const hosted = hostedCount(server);
@@ -196,21 +203,37 @@ function ServerNode({ server, color }: { server: InfrastructureServer; color: st
             )}
           >
             <DatabaseIcon className={cn("size-3.5", hosted > 0 && "dark:text-brand text-amber-500")} aria-hidden />
-            {t("hostedCount", { count: hosted })}
+            {t("hostedCount", { count: hosted, kind })}
           </span>
+          {/* Na aplicação, os nomes das bases associadas ficam visíveis no próprio cartão */}
+          {kind === "application" && hosted > 0 && (
+            <span className="mt-1.5 flex flex-wrap gap-1">
+              {server.databases.flatMap((database) =>
+                database.hostedDatabases.map((entry) => (
+                  <span
+                    key={entry.id}
+                    className="bg-muted text-foreground inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-xs"
+                  >
+                    <DatabaseIcon className="text-muted-foreground size-3 shrink-0" aria-hidden />
+                    <span className="truncate">{entry.name}</span>
+                  </span>
+                )),
+              )}
+            </span>
+          )}
         </span>
       </HoverCardTrigger>
 
       <HoverCardContent side="right" align="start" className="w-80">
         <div className="mb-2 border-b pb-2">
-          <p className="font-medium">{t("hostedTitle")}</p>
+          <p className="font-medium">{t("hostedTitle", { kind })}</p>
           <p className="text-muted-foreground text-xs">
             {server.name}
             <span className="font-mono"> ({server.ipAddress})</span>
           </p>
         </div>
         {hosted === 0 ? (
-          <p className="text-muted-foreground py-2 text-center text-xs">{t("hostedEmpty")}</p>
+          <p className="text-muted-foreground py-2 text-center text-xs">{t("hostedEmpty", { kind })}</p>
         ) : (
           <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
             {server.databases
@@ -242,7 +265,7 @@ function ServerNode({ server, color }: { server: InfrastructureServer; color: st
         )}
         {hosted > 0 && (
           <p className="text-muted-foreground mt-2 border-t pt-2 text-right text-xs">
-            {t("hostedCount", { count: hosted })}
+            {t("hostedCount", { count: hosted, kind })}
           </p>
         )}
       </HoverCardContent>

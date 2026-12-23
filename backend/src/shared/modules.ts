@@ -10,6 +10,7 @@ export const MODULES = [
   "vendors",
   "dbms",
   "services",
+  "applications",
   "databases",
   "infrastructure",
   "users",

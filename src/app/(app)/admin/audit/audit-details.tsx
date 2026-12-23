@@ -49,6 +49,10 @@ export function AuditDetails({ entry, onClose }: Props) {
       return format.dateTime(new Date(raw), { dateStyle: "short", timeStyle: "short" });
     }
     if (typeof raw === "object" && "name" in raw && typeof raw.name === "string") return raw.name;
+    // Listas de registos (ex.: aplicações de uma base de dados): os nomes separados por vírgulas
+    if (Array.isArray(raw) && raw.every((item) => item && typeof item === "object" && typeof item.name === "string")) {
+      return raw.length === 0 ? <span className="text-muted-foreground">—</span> : raw.map((item) => item.name).join(", ");
+    }
     return typeof raw === "string" ? raw : JSON.stringify(raw);
   };
 

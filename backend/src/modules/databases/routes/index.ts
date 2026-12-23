@@ -75,8 +75,19 @@ const osVersionCreate = osVersionFields.extend({
   isCurrent: z.boolean().default(false),
 });
 
-const hostedDatabaseFields = z.object({ name: z.string().trim().min(1).max(128), notes: optionalText(500) });
-const hostedDatabaseCreate = hostedDatabaseFields.extend({ notes: optionalText(500).default(null) });
+const hostedDatabaseFields = z.object({
+  name: z.string().trim().min(1).max(128),
+  notes: optionalText(500),
+  // Aplicações que usam a base de dados (repetidas são ignoradas)
+  applicationIds: z
+    .array(z.uuid())
+    .max(100)
+    .transform((ids) => [...new Set(ids)]),
+});
+const hostedDatabaseCreate = hostedDatabaseFields.extend({
+  notes: optionalText(500).default(null),
+  applicationIds: hostedDatabaseFields.shape.applicationIds.default([]),
+});
 
 const serviceCreate = z.object({ serviceId: z.uuid(), notes: optionalText(500).default(null) });
 const serviceUpdate = z.object({ notes: optionalText(500) });

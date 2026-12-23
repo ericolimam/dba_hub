@@ -1,4 +1,5 @@
 import {
+  AppWindowIcon,
   BoxesIcon,
   BracesIcon,
   BuildingIcon,
@@ -60,6 +61,7 @@ export const NAV: NavEntry[] = [
       { key: "dbms", href: "/dbms", icon: CpuIcon, module: "dbms" },
       { key: "vendors", href: "/vendors", icon: BuildingIcon, module: "vendors" },
       { key: "services", href: "/services", icon: WrenchIcon, module: "services" },
+      { key: "applications", href: "/applications", icon: AppWindowIcon, module: "applications" },
     ],
   },
   {

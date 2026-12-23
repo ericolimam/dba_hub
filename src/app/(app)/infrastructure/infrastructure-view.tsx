@@ -15,9 +15,12 @@ import { useErrorMessage } from "@/hooks/use-error-message";
 import { useOptions } from "@/hooks/use-options";
 import { api, buildQuery } from "@/lib/api-client";
 import { InfrastructureDiagram } from "./infrastructure-diagram";
-import type { InfrastructureMap } from "./types";
+import type { InfrastructureKind, InfrastructureMap } from "./types";
 
-/** Escolha do serviço (guardada no URL: ?service=<id>) e diagrama dos servidores onde está instalado. */
+/**
+ * Escolha de um serviço ou de uma aplicação (guardada no URL: ?service=<id> ou ?application=<id>; escolher
+ * um limpa o outro) e diagrama dos servidores onde estão. Na aplicação, só as bases associadas a ela.
+ */
 export function InfrastructureView() {
   const t = useTranslations("pages.infrastructure");
   const tNav = useTranslations("nav");
@@ -28,24 +31,32 @@ export function InfrastructureView() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const serviceId = searchParams.get("service") ?? "";
+  const applicationId = searchParams.get("application") ?? "";
+  // Só um dos dois: com uma aplicação escolhida, o serviço é ignorado
+  const serviceId = applicationId ? "" : (searchParams.get("service") ?? "");
+  const kind: InfrastructureKind = applicationId ? "application" : "service";
   const [exporting, setExporting] = useState(false);
 
   const services = useOptions("/services");
-  // Serviços ativos, mais o escolhido se entretanto tiver sido inativado
-  const options = services.data?.filter((service) => service.active || service.id === serviceId);
+  const applications = useOptions("/applications");
+  // Ativos, mais o escolhido se entretanto tiver sido inativado
+  const serviceOptions = services.data?.filter((service) => service.active || service.id === serviceId);
+  const applicationOptions = applications.data?.filter(
+    (application) => application.active || application.id === applicationId,
+  );
 
   const query = useQuery({
-    queryKey: ["/infrastructure", serviceId],
-    queryFn: () => api.get<InfrastructureMap>(`/infrastructure${buildQuery({ serviceId })}`),
-    enabled: Boolean(serviceId),
+    queryKey: ["/infrastructure", kind, serviceId || applicationId],
+    queryFn: () => api.get<InfrastructureMap>(`/infrastructure${buildQuery({ serviceId, applicationId })}`),
+    enabled: Boolean(serviceId || applicationId),
   });
   const map = query.data;
 
-  function selectService(id: string) {
+  function select(param: "service" | "application", id: string) {
     const params = new URLSearchParams(searchParams);
-    if (id) params.set("service", id);
-    else params.delete("service");
+    params.delete("service");
+    params.delete("application");
+    if (id) params.set(param, id);
     const search = params.toString();
     router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
   }
@@ -58,11 +69,13 @@ export function InfrastructureView() {
       const { totals } = map;
       await exportInfrastructurePdf(map, {
         module: tNav("infrastructure"),
+        kind: map.kind === "application" ? t("application") : t("service"),
         summary: t("summary", {
           environments: totals.environments,
           servers: totals.servers,
           databases: totals.databases,
           hosted: totals.hostedDatabases,
+          kind: map.kind,
         }),
         generated: t("pdf.generated", {
           date: format.dateTime(new Date(), { dateStyle: "long", timeStyle: "short" }),
@@ -71,9 +84,9 @@ export function InfrastructureView() {
         os: t("os"),
         dbms: t("dbms"),
         backup: tDatabases("backup"),
-        hosted: (count) => t("hostedCount", { count }),
+        hosted: (count) => t("hostedCount", { count, kind: map.kind }),
         serversCount: (count) => t("serversCount", { count }),
-        empty: t("empty"),
+        empty: t("empty", { kind: map.kind }),
         continued: t("pdf.continued"),
         page: (page, pages) => t("pdf.page", { page, pages }),
         more: (count) => t("pdf.more", { count }),
@@ -88,17 +101,30 @@ export function InfrastructureView() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3 shadow-xs">
-        <div className="flex w-full max-w-sm flex-col gap-1.5">
+        <div className="flex w-full max-w-xs flex-col gap-1.5">
           <Label htmlFor="infrastructure-service">{t("service")}</Label>
           <SearchSelect
             id="infrastructure-service"
             value={serviceId}
-            onChange={selectService}
-            options={options}
+            onChange={(id) => select("service", id)}
+            options={serviceOptions}
             placeholder={t("servicePlaceholder")}
             emptyText={t("noServices")}
             clearLabel={t("clear")}
             openLabel={t("openList")}
+          />
+        </div>
+        <div className="flex w-full max-w-xs flex-col gap-1.5">
+          <Label htmlFor="infrastructure-application">{t("application")}</Label>
+          <SearchSelect
+            id="infrastructure-application"
+            value={applicationId}
+            onChange={(id) => select("application", id)}
+            options={applicationOptions}
+            placeholder={t("applicationPlaceholder")}
+            emptyText={t("noApplications")}
+            clearLabel={t("clearApplication")}
+            openLabel={t("openApplications")}
           />
         </div>
         <Button
@@ -113,7 +139,7 @@ export function InfrastructureView() {
       </div>
 
       <div className="rounded-lg border bg-card p-4 shadow-xs md:p-6">
-        {!serviceId ? (
+        {!serviceId && !applicationId ? (
           <Placeholder>{t("chooseService")}</Placeholder>
         ) : query.isPending ? (
           <div className="flex flex-col gap-4" aria-busy>
@@ -131,7 +157,7 @@ export function InfrastructureView() {
         ) : query.isError ? (
           <Placeholder tone="error">{errorMessage(query.error)}</Placeholder>
         ) : map && map.totals.servers === 0 ? (
-          <Placeholder>{t("empty")}</Placeholder>
+          <Placeholder>{t("empty", { kind: map.kind })}</Placeholder>
         ) : map ? (
           <InfrastructureDiagram map={map} />
         ) : null}

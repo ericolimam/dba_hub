@@ -48,6 +48,7 @@
     "dbms": "SGBD",
     "vendors": "Proveedores",
     "services": "Servicios",
+    "applications": "Aplicaciones",
     "admin": "Administración",
     "users": "Usuarios",
     "profiles": "Perfiles de acceso",
@@ -186,6 +187,11 @@
         "hint": "Bases de datos existentes en esta instancia del servidor {server}.",
         "add": "Añadir base de datos",
         "name": "Nombre de la base de datos",
+        "applications": "Aplicaciones",
+        "applicationsPlaceholder": "Elija una o más aplicaciones…",
+        "noApplications": "No se encontraron aplicaciones.",
+        "openApplications": "Abrir lista de aplicaciones",
+        "removeApplication": "Quitar {name}",
         "filter": "Filtrar bases de datos...",
         "total": "{count, plural, =0 {Sin bases de datos} one {# base de datos} other {# bases de datos}}",
         "keepOpen": "Después de guardar, el editor sigue abierto para añadir la siguiente.",
@@ -235,24 +241,29 @@
       "totalCoresHint": "{cpus} × {cores} = {total} núcleos en total"
     },
     "infrastructure": {
-      "subtitle": "Servidores de cada servicio, agrupados por entorno",
+      "subtitle": "Servidores de cada servicio o aplicación, agrupados por entorno",
       "service": "Servicio",
       "servicePlaceholder": "Buscar un servicio…",
       "noServices": "No se encontraron servicios.",
       "clear": "Borrar servicio",
       "openList": "Abrir lista de servicios",
-      "chooseService": "Elija un servicio para ver el diagrama de los servidores donde está instalado.",
-      "empty": "Este servicio no tiene bases de datos activas asociadas.",
+      "application": "Aplicación",
+      "applicationPlaceholder": "Buscar una aplicación…",
+      "noApplications": "No se encontraron aplicaciones.",
+      "clearApplication": "Borrar aplicación",
+      "openApplications": "Abrir lista de aplicaciones",
+      "chooseService": "Elija un servicio o una aplicación para ver el diagrama de los servidores donde están.",
+      "empty": "{kind, select, application {Esta aplicación no tiene bases de datos asociadas en instancias activas.} other {Este servicio no tiene bases de datos activas asociadas.}}",
       "exportPdf": "Exportar PDF",
       "exporting": "Generando PDF…",
-      "diagramLabel": "Diagrama de infraestructura del servicio {service}",
-      "summary": "{environments, plural, =0 {ningún entorno} one {# entorno} other {# entornos}} · {servers, plural, =0 {ningún servidor} one {# servidor} other {# servidores}} · {databases, plural, =0 {ninguna base de datos} one {# base de datos} other {# bases de datos}} · {hosted, plural, =0 {ninguna base alojada} one {# base alojada} other {# bases alojadas}}",
+      "diagramLabel": "{kind, select, application {Diagrama de infraestructura de la aplicación {name}} other {Diagrama de infraestructura del servicio {name}}}",
+      "summary": "{environments, plural, =0 {ningún entorno} one {# entorno} other {# entornos}} · {servers, plural, =0 {ningún servidor} one {# servidor} other {# servidores}} · {databases, plural, =0 {ninguna base de datos} one {# base de datos} other {# bases de datos}} · {kind, select, application {{hosted, plural, =0 {ninguna base de la aplicación} one {# base de la aplicación} other {# bases de la aplicación}}} other {{hosted, plural, =0 {ninguna base alojada} one {# base alojada} other {# bases alojadas}}}}",
       "serversCount": "{count, plural, =0 {ningún servidor} one {# servidor} other {# servidores}}",
-      "hostedCount": "{count, plural, =0 {Ninguna base alojada} one {# base alojada} other {# bases alojadas}}",
+      "hostedCount": "{kind, select, application {{count, plural, =0 {Ninguna base de la aplicación} one {# base de la aplicación} other {# bases de la aplicación}}} other {{count, plural, =0 {Ninguna base alojada} one {# base alojada} other {# bases alojadas}}}}",
       "os": "SO",
       "dbms": "SGBD",
-      "hostedTitle": "Bases de datos alojadas",
-      "hostedEmpty": "No hay bases alojadas registradas para este servicio en este servidor.",
+      "hostedTitle": "{kind, select, application {Bases de datos de la aplicación} other {Bases de datos alojadas}}",
+      "hostedEmpty": "{kind, select, application {Ninguna base de esta aplicación en este servidor.} other {No hay bases alojadas registradas para este servicio en este servidor.}}",
       "pdf": {
         "generated": "Generado el {date} por {user}",
         "continued": "continuación",
@@ -296,6 +307,12 @@
       "name": "Servicio",
       "new": "Nuevo servicio",
       "edit": "Editar servicio"
+    },
+    "applications": {
+      "subtitle": "Lista de las aplicaciones",
+      "name": "Aplicación",
+      "new": "Nueva aplicación",
+      "edit": "Editar aplicación"
     },
     "users": {
       "subtitle": "Usuarios con acceso al sistema",
@@ -387,6 +404,7 @@
         "isCurrent": "Actual",
         "service": "Servicio",
         "services": "Servicios",
+        "applications": "Aplicaciones",
         "currentDbmsVersion": "Versión del SGBD",
         "currentOperatingSystem": "SO actual",
         "color": "Color",
@@ -506,6 +524,10 @@
     "OPERATING_SYSTEM_INACTIVE": "El sistema operativo está inactivo y no se puede seleccionar.",
     "DBMS_INACTIVE": "El SGBD está inactivo y no se puede seleccionar.",
     "SERVICE_INACTIVE": "El servicio está inactivo y no se puede seleccionar.",
+    "APPLICATION_NOT_FOUND": "Aplicación no encontrada.",
+    "APPLICATION_NAME_TAKEN": "Ya existe una aplicación con este nombre.",
+    "APPLICATION_INACTIVE": "La aplicación está inactiva y no se puede elegir.",
+    "APPLICATION_IN_USE": "La aplicación está asociada a bases de datos. Desactívela en lugar de eliminarla.",
     "DATABASE_NOT_FOUND": "La base de datos no existe.",
     "DATABASE_NAME_TAKEN": "Ya existe una base de datos con este nombre en este servidor.",
     "DBMS_VERSION_NOT_FOUND": "La versión del SGBD no existe.",
@@ -526,6 +548,7 @@
     "vendors": "Proveedores",
     "dbms": "SGBD",
     "services": "Servicios",
+    "applications": "Aplicaciones",
     "databases": "Bases de datos",
     "infrastructure": "Infraestructura",
     "users": "Usuarios",
@@ -557,7 +580,7 @@
       },
       "overview": {
         "title": "Visión general",
-        "p1": "DBA Hub centraliza la información y los recursos del equipo DBA de Transportes Metropolitanos de Lisboa: el catálogo de bases de datos y servidores, los registros de apoyo (entornos, sistemas operativos, SGBD, proveedores y servicios), el diagrama de infraestructura por servicio y un panel, con perfiles de acceso y auditoría.",
+        "p1": "DBA Hub centraliza la información y los recursos del equipo DBA de Transportes Metropolitanos de Lisboa: el catálogo de bases de datos y servidores, los registros de apoyo (entornos, sistemas operativos, SGBD, proveedores, servicios y aplicaciones), el diagrama de infraestructura por servicio y un panel, con perfiles de acceso y auditoría.",
         "p2": "La aplicación tiene dos partes: el frontend Next.js, el único servicio expuesto a los usuarios, y la API Fastify, que solo escucha en el propio servidor. El navegador solo habla con Next.js, Next.js llama a la API y solo la API accede a PostgreSQL.",
         "flow": {
           "browser": "Navegador",
@@ -688,11 +711,13 @@
           "OperatingSystem": "Sistemas operativos (nombre y versión)",
           "Dbms": "SGBD (p. ej., PostgreSQL, SQL Server, Oracle Database)",
           "Service": "Servicios que se pueden asociar a las bases de datos",
+          "Application": "Aplicaciones registradas por los usuarios",
           "Server": "Servidores: IP, entorno, sistema operativo, CPU y tipo de infraestructura",
           "Database": "Bases de datos catalogadas; el entorno viene del servidor",
           "DatabaseDbmsVersion": "Historial de versiones del SGBD de cada base de datos",
           "DatabaseOsVersion": "Historial de versiones del sistema operativo de cada base de datos",
           "HostedDatabase": "Bases de datos existentes en cada instancia",
+          "HostedDatabaseApplication": "Aplicaciones asociadas a cada base de datos alojada",
           "DatabaseService": "Servicios asociados a cada base de datos",
           "DatabaseNote": "Notas de los usuarios sobre cada base de datos"
         }
@@ -821,6 +846,7 @@
       "profiles": "Perfiles de acceso",
       "servers": "Servidores",
       "services": "Servicios",
+      "applications": "Aplicaciones",
       "users": "Usuarios",
       "vendors": "Proveedores",
       "notifications": "Notificaciones"
@@ -923,7 +949,7 @@
         "getOne": "Obtener una imagen"
       },
       "infrastructure": {
-        "get": "Mapa de infraestructura de un servicio: servidores agrupados por entorno"
+        "get": "Mapa de infraestructura de un servicio o de una aplicación: servidores agrupados por entorno"
       },
       "operatingSystems": {
         "get": "Listar sistemas operativos",
@@ -967,6 +993,16 @@
         "deleteOne": "Eliminar un servicio (si no está en uso)",
         "options": {
           "get": "Servicios activos, para listas de selección"
+        }
+      },
+      "applications": {
+        "get": "Listar aplicaciones",
+        "post": "Crear una aplicación",
+        "getOne": "Obtener una aplicación",
+        "patchOne": "Modificar una aplicación (solo los campos enviados)",
+        "deleteOne": "Eliminar una aplicación",
+        "options": {
+          "get": "Aplicaciones, para listas de selección"
         }
       },
       "users": {

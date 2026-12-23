@@ -9,6 +9,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { PencilIcon, PlusIcon, StarIcon, Trash2Icon } from "lucide-react";
 import { ConfirmDialog } from "@/components/data-table/confirm-dialog";
+import { MultiSearchSelect } from "@/components/forms/multi-search-select";
 import { OptionSelect } from "@/components/forms/option-select";
 import { SwitchField } from "@/components/forms/switch-field";
 import { OperatingSystemLabel, type OperatingSystemOptionData } from "@/components/operating-system-label";
@@ -51,6 +52,7 @@ interface HostedDatabaseEntry {
   id: string;
   name: string;
   notes: string | null;
+  applications: Ref[];
   createdAt: string;
   createdBy: Ref | null;
 }
@@ -380,7 +382,13 @@ export function HostedDatabasesTab({ database, readOnly }: TabProps) {
   const remove = useSublistMutation((id: string) => api.delete(`${url}/${id}`), {
     onSuccess: () => setToDelete(null),
   });
-  const visible = (entries.data ?? []).filter((entry) => entry.name.toLowerCase().includes(filter.trim().toLowerCase()));
+  // O filtro procura no nome da base de dados e nas aplicações
+  const term = filter.trim().toLowerCase();
+  const visible = (entries.data ?? []).filter(
+    (entry) =>
+      entry.name.toLowerCase().includes(term) ||
+      entry.applications.some((application) => application.name.toLowerCase().includes(term)),
+  );
 
   return (
     <section className="space-y-3">
@@ -413,6 +421,7 @@ export function HostedDatabasesTab({ database, readOnly }: TabProps) {
         head={
           <>
             <TableHead>{t("pages.databases.hosted.name")}</TableHead>
+            <TableHead>{t("pages.databases.hosted.applications")}</TableHead>
             <TableHead>{t("pages.databases.history.notes")}</TableHead>
             <TableHead>{t("common.createdAt")}</TableHead>
             <TableHead className="w-0" />
@@ -422,6 +431,19 @@ export function HostedDatabasesTab({ database, readOnly }: TabProps) {
         {visible.map((entry) => (
           <TableRow key={entry.id}>
             <TableCell className="font-medium">{entry.name}</TableCell>
+            <TableCell>
+              {entry.applications.length === 0 ? (
+                <span className="text-muted-foreground">—</span>
+              ) : (
+                <span className="flex max-w-64 flex-wrap gap-1">
+                  {entry.applications.map((application) => (
+                    <Badge key={application.id} variant="secondary" className="font-normal">
+                      {application.name}
+                    </Badge>
+                  ))}
+                </span>
+              )}
+            </TableCell>
             <TableCell className="max-w-56 truncate text-muted-foreground" title={entry.notes ?? undefined}>
               {entry.notes}
             </TableCell>
@@ -472,21 +494,36 @@ function HostedDatabaseEditor({
       .min(1, t("validation.required"))
       .max(128, t("validation.maxLength", { max: 128 })),
     notes: z.string().max(500, t("validation.maxLength", { max: 500 })),
+    applicationIds: z.array(z.string()),
   });
   type Values = z.infer<typeof schema>;
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name: entry?.name ?? "", notes: entry?.notes ?? "" },
+    defaultValues: {
+      name: entry?.name ?? "",
+      notes: entry?.notes ?? "",
+      applicationIds: entry?.applications.map((application) => application.id) ?? [],
+    },
   });
+  const applications = useOptions("/applications");
+  // Aplicações ativas, mais as já associadas se entretanto tiverem sido inativadas
+  const applicationOptions = applications.data?.filter(
+    (option) => option.active || entry?.applications.some((application) => application.id === option.id),
+  );
 
   const save = useSublistMutation(
     (values: Values) => {
-      const body = { name: values.name.trim(), notes: values.notes.trim() || null };
+      const body = {
+        name: values.name.trim(),
+        notes: values.notes.trim() || null,
+        applicationIds: values.applicationIds,
+      };
       return entry ? api.patch(`${url}/${entry.id}`, body) : api.post(url, body);
     },
     {
       // Ao adicionar, o editor fica aberto e vazio para registar a próxima base de dados
-      onSuccess: () => (entry ? onDone() : form.reset({ name: "", notes: "" }, { keepDefaultValues: false })),
+      onSuccess: () =>
+        entry ? onDone() : form.reset({ name: "", notes: "", applicationIds: [] }, { keepDefaultValues: false }),
       onError: (error) => {
         if (!(error instanceof ApiError) || error.code !== "HOSTED_DATABASE_NAME_TAKEN") return false;
         form.setError("name", { message: errorMessage(error) }, { shouldFocus: true });
@@ -527,6 +564,27 @@ function HostedDatabaseEditor({
           )}
         />
       </div>
+      <Controller
+        control={form.control}
+        name="applicationIds"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="hosted-database-applications">{t("pages.databases.hosted.applications")}</FieldLabel>
+            <MultiSearchSelect
+              id="hosted-database-applications"
+              value={field.value}
+              onChange={field.onChange}
+              options={applicationOptions}
+              placeholder={t("pages.databases.hosted.applicationsPlaceholder")}
+              emptyText={t("pages.databases.hosted.noApplications")}
+              openLabel={t("pages.databases.hosted.openApplications")}
+              removeLabel={(name) => t("pages.databases.hosted.removeApplication", { name })}
+              aria-invalid={fieldState.invalid}
+            />
+            <FieldError errors={[fieldState.error]} />
+          </Field>
+        )}
+      />
       {!entry && <FieldDescription>{t("pages.databases.hosted.keepOpen")}</FieldDescription>}
     </EditorCard>
   );

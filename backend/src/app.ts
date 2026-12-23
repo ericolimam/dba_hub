@@ -28,6 +28,9 @@ import { environmentRoutes } from "./modules/environments/routes/index.js";
 import type { ServiceRepository } from "./modules/services/services.repository.js";
 import { ServiceService } from "./modules/services/services.service.js";
 import { serviceRoutes } from "./modules/services/routes/index.js";
+import type { ApplicationRepository } from "./modules/applications/applications.repository.js";
+import { ApplicationService } from "./modules/applications/applications.service.js";
+import { applicationRoutes } from "./modules/applications/routes/index.js";
 import type { OperatingSystemRepository } from "./modules/operating-systems/operating-systems.repository.js";
 import { OperatingSystemService } from "./modules/operating-systems/operating-systems.service.js";
 import { operatingSystemRoutes } from "./modules/operating-systems/routes/index.js";
@@ -71,6 +74,7 @@ export interface AppDeps {
   userRepository: UserRepository;
   environmentRepository: EnvironmentRepository;
   serviceRepository: ServiceRepository;
+  applicationRepository: ApplicationRepository;
   operatingSystemRepository: OperatingSystemRepository;
   dbmsRepository: DbmsRepository;
   serverRepository: ServerRepository;
@@ -139,6 +143,8 @@ export function buildApp(deps: AppDeps, config: AppConfig) {
   app.register(environmentRoutes, { prefix: "/environments", service: environmentService });
   const serviceService = new ServiceService(deps.serviceRepository, auditService);
   app.register(serviceRoutes, { prefix: "/services", service: serviceService });
+  const applicationService = new ApplicationService(deps.applicationRepository, auditService);
+  app.register(applicationRoutes, { prefix: "/applications", service: applicationService });
   const operatingSystemService = new OperatingSystemService(
     deps.operatingSystemRepository,
     vendorService,
@@ -155,6 +161,7 @@ export function buildApp(deps: AppDeps, config: AppConfig) {
     dbms: dbmsService,
     operatingSystems: operatingSystemService,
     services: serviceService,
+    applications: applicationService,
     audit: auditService,
   });
   app.register(databaseRoutes, { prefix: "/databases", service: databaseService });

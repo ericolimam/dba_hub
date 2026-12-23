@@ -15,6 +15,8 @@ import {
 /** Textos já traduzidos (o PDF é gerado no idioma da interface). */
 export interface PdfLabels {
   module: string;
+  /** "Serviço" ou "Aplicação". */
+  kind: string;
   summary: string;
   generated: string;
   os: string;
@@ -131,7 +133,7 @@ export { pdfFileName };
 export async function exportInfrastructurePdf(map: InfrastructureMap, labels: PdfLabels) {
   const logos = await loadLogos(map);
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-  doc.setProperties({ title: `${labels.module} · ${map.service.name}`, creator: "DBA Hub" });
+  doc.setProperties({ title: `${labels.module} · ${map.subject.name}`, creator: "DBA Hub" });
 
   /** Corta o texto com reticências para caber na largura. */
   const fit = (text: string, width: number) => {
@@ -230,9 +232,9 @@ export async function exportInfrastructurePdf(map: InfrastructureMap, labels: Pd
     doc.rect(0, 0, 2, height, "F");
     if (full) {
       font(8, "normal", YELLOW);
-      doc.text(labels.module.toUpperCase(), MARGIN, 8);
+      doc.text(`${labels.module} · ${labels.kind}`.toUpperCase(), MARGIN, 8);
       font(16, "bold", "#ffffff");
-      doc.text(fit(map.service.name, PAGE_W - 2 * MARGIN - 70), MARGIN, 16);
+      doc.text(fit(map.subject.name, PAGE_W - 2 * MARGIN - 70), MARGIN, 16);
       font(8, "normal", "#d0d0d0");
       doc.text("DBA Hub", PAGE_W - MARGIN, 8, { align: "right" });
       doc.text(labels.generated, PAGE_W - MARGIN, 16, { align: "right" });
@@ -241,7 +243,7 @@ export async function exportInfrastructurePdf(map: InfrastructureMap, labels: Pd
       return 35;
     }
     font(9, "bold", "#ffffff");
-    doc.text(`${labels.module} · ${map.service.name}`, MARGIN, 7.2);
+    doc.text(`${labels.module} · ${map.subject.name}`, MARGIN, 7.2);
     return 17;
   };
 
@@ -441,9 +443,9 @@ export async function exportInfrastructurePdf(map: InfrastructureMap, labels: Pd
     doc.setLineWidth(0.2);
     doc.line(MARGIN, PAGE_H - MARGIN + 1, PAGE_W - MARGIN, PAGE_H - MARGIN + 1);
     font(7, "normal", MUTED);
-    doc.text(`DBA Hub · ${labels.module} · ${map.service.name}`, MARGIN, PAGE_H - MARGIN + 5);
+    doc.text(`DBA Hub · ${labels.module} · ${map.subject.name}`, MARGIN, PAGE_H - MARGIN + 5);
     doc.text(labels.page(page, pages), PAGE_W - MARGIN, PAGE_H - MARGIN + 5, { align: "right" });
   }
 
-  doc.save(pdfFileName(labels.module, map.service.name));
+  doc.save(pdfFileName(labels.module, map.subject.name));
 }

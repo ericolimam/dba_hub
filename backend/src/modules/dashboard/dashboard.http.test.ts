@@ -55,9 +55,9 @@ async function seed() {
   for (const db of [erp, crm]) {
     await ctx.databaseRepository.createDbmsVersion(db.id, { version: "16.0", appliedAt: null, notes: null, isCurrent: true }, userId);
   }
-  await ctx.databaseRepository.createHostedDatabase(erp.id, { name: "Vendas", notes: null }, userId);
-  await ctx.databaseRepository.createHostedDatabase(erp.id, { name: "RH", notes: null }, userId);
-  await ctx.databaseRepository.createHostedDatabase(crm.id, { name: "Clientes", notes: null }, userId);
+  await ctx.databaseRepository.createHostedDatabase(erp.id, { name: "Vendas", notes: null, applicationIds: [] }, userId);
+  await ctx.databaseRepository.createHostedDatabase(erp.id, { name: "RH", notes: null, applicationIds: [] }, userId);
+  await ctx.databaseRepository.createHostedDatabase(crm.id, { name: "Clientes", notes: null, applicationIds: [] }, userId);
 }
 
 describe("GET /dashboard", () => {

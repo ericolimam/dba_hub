@@ -315,6 +315,48 @@ describe("HTTP /databases", () => {
     expect((await request("POST", url, { name: "  " })).json().error.code).toBe("VALIDATION_ERROR");
   });
 
+  it("bases de dados da instância: uma ou mais aplicações, ativas, sem repetidas e auditadas", async () => {
+    const server = await createServer();
+    const database = await createDatabase(server.id);
+    const url = `/databases/${database.id}/hosted-databases`;
+    const app = async (name: string, active = true) =>
+      (await request("POST", "/applications", { name, active })).json() as { id: string; name: string };
+    const portal = await app("Portal");
+    const crm = await app("CRM");
+    const old = await app("Antiga", false);
+
+    const created = await request("POST", url, { name: "Vendas", applicationIds: [portal.id, crm.id, portal.id] });
+    expect(created.statusCode).toBe(201);
+    // Ordenadas pelo nome, sem repetidas
+    expect(created.json().applications).toEqual([
+      { id: crm.id, name: "CRM" },
+      { id: portal.id, name: "Portal" },
+    ]);
+    const id: string = created.json().id;
+    expect((await request("POST", url, { name: "Sem apps" })).json().applications).toEqual([]);
+
+    // Aplicação inativa ou inexistente não pode ser escolhida
+    expect((await request("PATCH", `${url}/${id}`, { applicationIds: [old.id] })).json().error.code).toBe(
+      "APPLICATION_INACTIVE",
+    );
+    expect(
+      (await request("PATCH", `${url}/${id}`, { applicationIds: ["00000000-0000-4000-8000-000000000000"] })).json().error
+        .code,
+    ).toBe("APPLICATION_NOT_FOUND");
+
+    // Substitui a lista; mudar só as notas mantém as aplicações
+    const updated = await request("PATCH", `${url}/${id}`, { applicationIds: [portal.id] });
+    expect(updated.json().applications).toEqual([{ id: portal.id, name: "Portal" }]);
+    expect((await request("PATCH", `${url}/${id}`, { notes: "x" })).json().applications).toHaveLength(1);
+
+    const audit = ctx.auditRepository.entries.filter((entry) => entry.module === "databases" && entry.action === "UPDATE");
+    expect(audit[0]?.after).toMatchObject({ applications: [{ name: "Portal" }] });
+
+    // Uma aplicação associada a bases de dados não é eliminada
+    ctx.applicationRepository.dependents.set(portal.id, 1);
+    expect((await request("DELETE", `/applications/${portal.id}`)).json().error.code).toBe("APPLICATION_IN_USE");
+  });
+
   it("sublistas exigem databases.edit para alterar; a auditoria regista com o nome do banco de dados", async () => {
     const database = await createDatabase((await createServer()).id);
     const reader = tokenFor(ctx.users.reader.id);

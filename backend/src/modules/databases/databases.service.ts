@@ -6,6 +6,7 @@ import type { OperatingSystemService } from "../operating-systems/operating-syst
 import { operatingSystemLabel } from "../operating-systems/operating-systems.service.js";
 import type { ServerService } from "../servers/servers.service.js";
 import type { ServiceService } from "../services/services.service.js";
+import type { ApplicationService } from "../applications/applications.service.js";
 import type {
   Database,
   DatabaseInput,
@@ -31,6 +32,7 @@ export class DatabaseService {
       dbms: DbmsService;
       operatingSystems: OperatingSystemService;
       services: ServiceService;
+      applications: ApplicationService;
       audit: AuditService;
     },
   ) {}
@@ -167,6 +169,7 @@ export class DatabaseService {
   async addHostedDatabase(actor: Actor, databaseId: string, input: HostedDatabaseInput) {
     const database = await this.get(databaseId);
     await this.assertHostedNameAvailable(databaseId, input.name);
+    await this.assertApplicationsSelectable(input.applicationIds);
     const entry = await this.repository.createHostedDatabase(databaseId, input, actor.userId);
     await this.audit.created(actor, MODULE, entry, `${database.name} · ${entry.name}`);
     return entry;
@@ -177,6 +180,12 @@ export class DatabaseService {
     const before = await this.repository.findHostedDatabase(databaseId, id);
     if (!before) throw Errors.notFound("HOSTED_DATABASE_NOT_FOUND");
     if (input.name !== undefined) await this.assertHostedNameAvailable(databaseId, input.name, id);
+    if (input.applicationIds) {
+      await this.assertApplicationsSelectable(
+        input.applicationIds,
+        before.applications.map((application) => application.id),
+      );
+    }
     const entry = await this.repository.updateHostedDatabase(id, input);
     await this.audit.updated(actor, MODULE, before, entry, `${database.name} · ${entry.name}`);
     return entry;
@@ -188,6 +197,13 @@ export class DatabaseService {
     if (!entry) throw Errors.notFound("HOSTED_DATABASE_NOT_FOUND");
     await this.repository.deleteHostedDatabase(id);
     await this.audit.deleted(actor, MODULE, entry, `${database.name} · ${entry.name}`);
+  }
+
+  /** As aplicações têm de existir e estar ativas (as que já estavam associadas mantêm-se, mesmo inativas). */
+  private async assertApplicationsSelectable(ids: string[], previousIds: string[] = []) {
+    for (const id of ids) {
+      await this.deps.applications.assertSelectable(id, previousIds.includes(id) ? id : null);
+    }
   }
 
   private async assertHostedNameAvailable(databaseId: string, name: string, exceptId?: string) {

@@ -1,6 +1,10 @@
 import type { InfraType } from "@prisma/client";
 import { Errors } from "../../lib/errors.js";
-import type { InfrastructureDatabase, InfrastructureRepository } from "./infrastructure.repository.js";
+import type {
+  InfrastructureDatabase,
+  InfrastructureRepository,
+  InfrastructureScope,
+} from "./infrastructure.repository.js";
 
 type Ref = { id: string; name: string };
 
@@ -8,12 +12,14 @@ export interface InfrastructureServer extends Ref {
   ipAddress: string;
   infraType: InfraType;
   operatingSystem: InfrastructureDatabase["server"]["operatingSystem"];
-  /** Bancos de dados do serviço instalados neste servidor (SGBD, versão e bases hospedadas). */
+  /** Bancos de dados do serviço (ou da aplicação) neste servidor: SGBD, versão e bases hospedadas. */
   databases: Pick<InfrastructureDatabase, "id" | "name" | "isBackup" | "dbms" | "currentDbmsVersion" | "hostedDatabases">[];
 }
 
 export interface InfrastructureMap {
-  service: Ref;
+  /** Diagrama de um serviço ou de uma aplicação (só as bases associadas à aplicação). */
+  kind: InfrastructureScope["kind"];
+  subject: Ref;
   /** Ambientes com servidores do serviço (ordenados pelo nome); servidores e bancos também pelo nome. */
   environments: (Ref & { color: string; servers: InfrastructureServer[] })[];
   totals: { environments: number; servers: number; databases: number; hostedDatabases: number };
@@ -25,12 +31,12 @@ const byName = (a: { name: string }, b: { name: string }) =>
 export class InfrastructureService {
   constructor(private readonly repository: InfrastructureRepository) {}
 
-  /** Servidores onde o serviço tem bancos de dados ativos, agrupados por ambiente. */
-  async map(serviceId: string): Promise<InfrastructureMap> {
-    const service = await this.repository.findService(serviceId);
-    if (!service) throw Errors.notFound("SERVICE_NOT_FOUND");
+  /** Servidores onde o serviço (ou a aplicação) tem bancos de dados ativos, agrupados por ambiente. */
+  async map(scope: InfrastructureScope): Promise<InfrastructureMap> {
+    const subject = await this.repository.findScope(scope);
+    if (!subject) throw Errors.notFound(scope.kind === "service" ? "SERVICE_NOT_FOUND" : "APPLICATION_NOT_FOUND");
 
-    const databases = await this.repository.databasesForService(serviceId);
+    const databases = await this.repository.databasesFor(scope);
     const environments = new Map<string, InfrastructureMap["environments"][number]>();
     const servers = new Map<string, InfrastructureServer>();
 
@@ -57,7 +63,8 @@ export class InfrastructureService {
     }
 
     return {
-      service,
+      kind: scope.kind,
+      subject,
       environments: sorted,
       totals: {
         environments: sorted.length,

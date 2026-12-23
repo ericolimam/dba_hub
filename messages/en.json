@@ -48,6 +48,7 @@
     "dbms": "DBMS",
     "vendors": "Vendors",
     "services": "Services",
+    "applications": "Applications",
     "admin": "Administration",
     "users": "Users",
     "profiles": "Access profiles",
@@ -186,6 +187,11 @@
         "hint": "Databases that exist in this instance on server {server}.",
         "add": "Add database",
         "name": "Database name",
+        "applications": "Applications",
+        "applicationsPlaceholder": "Choose one or more applications…",
+        "noApplications": "No applications found.",
+        "openApplications": "Open application list",
+        "removeApplication": "Remove {name}",
         "filter": "Filter databases...",
         "total": "{count, plural, =0 {No databases} one {# database} other {# databases}}",
         "keepOpen": "After saving, the editor stays open so you can add the next one.",
@@ -235,24 +241,29 @@
       "totalCoresHint": "{cpus} × {cores} = {total} cores in total"
     },
     "infrastructure": {
-      "subtitle": "Servers of each service, grouped by environment",
+      "subtitle": "Servers of each service or application, grouped by environment",
       "service": "Service",
       "servicePlaceholder": "Search a service…",
       "noServices": "No services found.",
       "clear": "Clear service",
       "openList": "Open service list",
-      "chooseService": "Choose a service to see the diagram of the servers where it is installed.",
-      "empty": "This service has no active databases.",
+      "application": "Application",
+      "applicationPlaceholder": "Search an application…",
+      "noApplications": "No applications found.",
+      "clearApplication": "Clear application",
+      "openApplications": "Open application list",
+      "chooseService": "Choose a service or an application to see the diagram of the servers where they are.",
+      "empty": "{kind, select, application {This application has no databases in active database instances.} other {This service has no active databases.}}",
       "exportPdf": "Export PDF",
       "exporting": "Generating PDF…",
-      "diagramLabel": "Infrastructure diagram of the {service} service",
-      "summary": "{environments, plural, =0 {no environments} one {# environment} other {# environments}} · {servers, plural, =0 {no servers} one {# server} other {# servers}} · {databases, plural, =0 {no databases} one {# database} other {# databases}} · {hosted, plural, =0 {no hosted databases} one {# hosted database} other {# hosted databases}}",
+      "diagramLabel": "{kind, select, application {Infrastructure diagram of the {name} application} other {Infrastructure diagram of the {name} service}}",
+      "summary": "{environments, plural, =0 {no environments} one {# environment} other {# environments}} · {servers, plural, =0 {no servers} one {# server} other {# servers}} · {databases, plural, =0 {no databases} one {# database} other {# databases}} · {kind, select, application {{hosted, plural, =0 {no application databases} one {# application database} other {# application databases}}} other {{hosted, plural, =0 {no hosted databases} one {# hosted database} other {# hosted databases}}}}",
       "serversCount": "{count, plural, =0 {no servers} one {# server} other {# servers}}",
-      "hostedCount": "{count, plural, =0 {No hosted databases} one {# hosted database} other {# hosted databases}}",
+      "hostedCount": "{kind, select, application {{count, plural, =0 {No application databases} one {# application database} other {# application databases}}} other {{count, plural, =0 {No hosted databases} one {# hosted database} other {# hosted databases}}}}",
       "os": "OS",
       "dbms": "DBMS",
-      "hostedTitle": "Hosted databases",
-      "hostedEmpty": "No hosted databases recorded for this service on this server.",
+      "hostedTitle": "{kind, select, application {Application databases} other {Hosted databases}}",
+      "hostedEmpty": "{kind, select, application {No databases of this application on this server.} other {No hosted databases recorded for this service on this server.}}",
       "pdf": {
         "generated": "Generated on {date} by {user}",
         "continued": "continued",
@@ -296,6 +307,12 @@
       "name": "Service",
       "new": "New service",
       "edit": "Edit service"
+    },
+    "applications": {
+      "subtitle": "List of applications",
+      "name": "Application",
+      "new": "New application",
+      "edit": "Edit application"
     },
     "users": {
       "subtitle": "Users with access to the system",
@@ -387,6 +404,7 @@
         "isCurrent": "Current",
         "service": "Service",
         "services": "Services",
+        "applications": "Applications",
         "currentDbmsVersion": "DBMS version",
         "currentOperatingSystem": "Current OS",
         "color": "Colour",
@@ -506,6 +524,10 @@
     "OPERATING_SYSTEM_INACTIVE": "The operating system is inactive and cannot be selected.",
     "DBMS_INACTIVE": "The DBMS is inactive and cannot be selected.",
     "SERVICE_INACTIVE": "The service is inactive and cannot be selected.",
+    "APPLICATION_NOT_FOUND": "Application not found.",
+    "APPLICATION_NAME_TAKEN": "An application with this name already exists.",
+    "APPLICATION_INACTIVE": "The application is inactive and cannot be selected.",
+    "APPLICATION_IN_USE": "The application is linked to databases. Deactivate it instead of deleting it.",
     "DATABASE_NOT_FOUND": "The database does not exist.",
     "DATABASE_NAME_TAKEN": "A database with this name already exists on this server.",
     "DBMS_VERSION_NOT_FOUND": "The DBMS version does not exist.",
@@ -526,6 +548,7 @@
     "vendors": "Vendors",
     "dbms": "DBMS",
     "services": "Services",
+    "applications": "Applications",
     "databases": "Databases",
     "infrastructure": "Infrastructure",
     "users": "Users",
@@ -557,7 +580,7 @@
       },
       "overview": {
         "title": "Overview",
-        "p1": "DBA Hub brings together the information and resources of the DBA team at Transportes Metropolitanos de Lisboa: the catalogue of databases and servers, the supporting records (environments, operating systems, DBMS, vendors and services), the infrastructure diagram per service and a dashboard, with access profiles and an audit log.",
+        "p1": "DBA Hub brings together the information and resources of the DBA team at Transportes Metropolitanos de Lisboa: the catalogue of databases and servers, the supporting records (environments, operating systems, DBMS, vendors, services and applications), the infrastructure diagram per service and a dashboard, with access profiles and an audit log.",
         "p2": "The application has two parts: the Next.js frontend, the only service exposed to users, and the Fastify API, which only listens on the server itself. The browser only talks to Next.js, Next.js calls the API, and only the API accesses PostgreSQL.",
         "flow": {
           "browser": "Browser",
@@ -688,11 +711,13 @@
           "OperatingSystem": "Operating systems (name and version)",
           "Dbms": "DBMS (e.g. PostgreSQL, SQL Server, Oracle Database)",
           "Service": "Services that can be linked to databases",
+          "Application": "Applications registered by users",
           "Server": "Servers: IP, environment, operating system, CPU and infrastructure type",
           "Database": "Catalogued databases; the environment comes from the server",
           "DatabaseDbmsVersion": "DBMS version history of each database",
           "DatabaseOsVersion": "Operating system version history of each database",
           "HostedDatabase": "Databases that exist in each database instance",
+          "HostedDatabaseApplication": "Applications linked to each hosted database",
           "DatabaseService": "Services linked to each database",
           "DatabaseNote": "User notes about each database"
         }
@@ -821,6 +846,7 @@
       "profiles": "Access profiles",
       "servers": "Servers",
       "services": "Services",
+      "applications": "Applications",
       "users": "Users",
       "vendors": "Vendors",
       "notifications": "Notifications"
@@ -923,7 +949,7 @@
         "getOne": "Get an image"
       },
       "infrastructure": {
-        "get": "Infrastructure map of a service: servers grouped by environment"
+        "get": "Infrastructure map of a service or an application: servers grouped by environment"
       },
       "operatingSystems": {
         "get": "List operating systems",
@@ -967,6 +993,16 @@
         "deleteOne": "Delete a service (if not in use)",
         "options": {
           "get": "Active services, for selection lists"
+        }
+      },
+      "applications": {
+        "get": "List applications",
+        "post": "Create an application",
+        "getOne": "Get an application",
+        "patchOne": "Update an application (only the fields sent)",
+        "deleteOne": "Delete an application",
+        "options": {
+          "get": "Applications, for pick lists"
         }
       },
       "users": {

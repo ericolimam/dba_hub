@@ -100,6 +100,8 @@ export interface HostedDatabaseEntry {
   databaseId: string;
   name: string;
   notes: string | null;
+  /** Aplicações que usam a base de dados (por nome). */
+  applications: Ref[];
   createdAt: Date;
   createdBy: Ref | null;
 }
@@ -107,6 +109,8 @@ export interface HostedDatabaseEntry {
 export interface HostedDatabaseInput {
   name: string;
   notes: string | null;
+  /** Substitui todas as aplicações associadas. */
+  applicationIds: string[];
 }
 
 /** Serviço associado a um banco de dados. */
@@ -228,9 +232,28 @@ const hostedDatabaseSelect = {
   databaseId: true,
   name: true,
   notes: true,
+  applications: {
+    select: { application: { select: { id: true, name: true } } },
+    orderBy: { application: { name: "asc" } },
+  },
   createdAt: true,
   createdBy: createdBySelect,
 } as const satisfies Prisma.HostedDatabaseSelect;
+
+type HostedDatabaseRow = Prisma.HostedDatabaseGetPayload<{ select: typeof hostedDatabaseSelect }>;
+
+function toHostedDatabase({ applications, ...row }: HostedDatabaseRow): HostedDatabaseEntry {
+  return { ...row, applications: applications.map((link) => link.application) };
+}
+
+/** Escrita das aplicações de uma base de dados (substitui as anteriores). */
+function applicationLinks(applicationIds: string[] | undefined, replace: boolean) {
+  if (applicationIds === undefined) return undefined;
+  return {
+    ...(replace && { deleteMany: {} }),
+    create: applicationIds.map((applicationId) => ({ applicationId })),
+  };
+}
 
 const serviceSelect = {
   databaseId: true,
@@ -394,34 +417,43 @@ export class PrismaDatabaseRepository implements DatabaseRepository {
 
   // ---- Bases de dados da instância ----
 
-  hostedDatabases(databaseId: string) {
-    return this.prisma.hostedDatabase.findMany({
+  async hostedDatabases(databaseId: string) {
+    const rows = await this.prisma.hostedDatabase.findMany({
       where: { databaseId },
       select: hostedDatabaseSelect,
       orderBy: [{ name: "asc" }, { id: "asc" }],
     });
+    return rows.map(toHostedDatabase);
   }
 
-  findHostedDatabase(databaseId: string, id: string) {
-    return this.prisma.hostedDatabase.findFirst({ where: { id, databaseId }, select: hostedDatabaseSelect });
+  async findHostedDatabase(databaseId: string, id: string) {
+    const row = await this.prisma.hostedDatabase.findFirst({ where: { id, databaseId }, select: hostedDatabaseSelect });
+    return row && toHostedDatabase(row);
   }
 
-  findHostedDatabaseByName(databaseId: string, name: string) {
-    return this.prisma.hostedDatabase.findFirst({
+  async findHostedDatabaseByName(databaseId: string, name: string) {
+    const row = await this.prisma.hostedDatabase.findFirst({
       where: { databaseId, name: { equals: name, mode: "insensitive" } },
       select: hostedDatabaseSelect,
     });
+    return row && toHostedDatabase(row);
   }
 
-  createHostedDatabase(databaseId: string, data: HostedDatabaseInput, createdById: string) {
-    return this.prisma.hostedDatabase.create({
-      data: { ...data, databaseId, createdById },
+  async createHostedDatabase(databaseId: string, { applicationIds, ...data }: HostedDatabaseInput, createdById: string) {
+    const row = await this.prisma.hostedDatabase.create({
+      data: { ...data, databaseId, createdById, applications: applicationLinks(applicationIds, false) },
       select: hostedDatabaseSelect,
     });
+    return toHostedDatabase(row);
   }
 
-  updateHostedDatabase(id: string, data: Partial<HostedDatabaseInput>) {
-    return this.prisma.hostedDatabase.update({ where: { id }, data, select: hostedDatabaseSelect });
+  async updateHostedDatabase(id: string, { applicationIds, ...data }: Partial<HostedDatabaseInput>) {
+    const row = await this.prisma.hostedDatabase.update({
+      where: { id },
+      data: { ...data, applications: applicationLinks(applicationIds, true) },
+      select: hostedDatabaseSelect,
+    });
+    return toHostedDatabase(row);
   }
 
   async deleteHostedDatabase(id: string) {

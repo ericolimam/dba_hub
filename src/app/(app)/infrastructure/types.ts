@@ -2,12 +2,13 @@ import type { InfraType } from "@/components/infra-type-badge";
 
 type Ref = { id: string; name: string };
 
-/** Banco de dados do serviço instalado num servidor. */
+/** Banco de dados do serviço (ou da aplicação) instalado num servidor. */
 export interface InfrastructureDatabase extends Ref {
   /** Banco de dados de backup. */
   isBackup: boolean;
   dbms: Ref & { logoId: string | null };
   currentDbmsVersion: string | null;
+  /** Serviço: todas as bases hospedadas. Aplicação: só as bases associadas à aplicação. */
   hostedDatabases: Ref[];
 }
 
@@ -23,9 +24,13 @@ export interface InfrastructureEnvironment extends Ref {
   servers: InfrastructureServer[];
 }
 
-/** Resposta de `GET /infrastructure?serviceId=` (espelha backend/src/modules/infrastructure). */
+/** Diagrama de um serviço ou de uma aplicação. */
+export type InfrastructureKind = "service" | "application";
+
+/** Resposta de `GET /infrastructure?serviceId=` ou `?applicationId=` (espelha backend/src/modules/infrastructure). */
 export interface InfrastructureMap {
-  service: Ref;
+  kind: InfrastructureKind;
+  subject: Ref;
   environments: InfrastructureEnvironment[];
   totals: { environments: number; servers: number; databases: number; hostedDatabases: number };
 }

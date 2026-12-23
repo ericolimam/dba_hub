@@ -7,6 +7,7 @@ import { PrismaProfileRepository } from "./modules/profiles/profiles.repository.
 import { PrismaUserRepository } from "./modules/users/users.repository.js";
 import { PrismaEnvironmentRepository } from "./modules/environments/environments.repository.js";
 import { PrismaServiceRepository } from "./modules/services/services.repository.js";
+import { PrismaApplicationRepository } from "./modules/applications/applications.repository.js";
 import { PrismaOperatingSystemRepository } from "./modules/operating-systems/operating-systems.repository.js";
 import { PrismaDbmsRepository } from "./modules/dbms/dbms.repository.js";
 import { PrismaServerRepository } from "./modules/servers/servers.repository.js";
@@ -28,6 +29,7 @@ export function createPrismaDeps(prisma: PrismaClient): AppDeps {
     userRepository: new PrismaUserRepository(prisma),
     environmentRepository: new PrismaEnvironmentRepository(prisma),
     serviceRepository: new PrismaServiceRepository(prisma),
+    applicationRepository: new PrismaApplicationRepository(prisma),
     operatingSystemRepository: new PrismaOperatingSystemRepository(prisma),
     dbmsRepository: new PrismaDbmsRepository(prisma),
     serverRepository: new PrismaServerRepository(prisma),

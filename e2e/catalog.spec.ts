@@ -6,6 +6,8 @@ const SERVER = uniqueName("SRV").replace(/ /g, "-");
 const DATABASE = uniqueName("ERP");
 // Serviço próprio: os do seed podem ter sido alterados ou eliminados na base de dados em uso
 const SERVICE = uniqueName("Servico");
+// Aplicação associada a uma das bases de dados (prefixo diferente do teste das aplicações)
+const APPLICATION = uniqueName("AppCatalogo");
 
 let restoreColumns: Awaited<ReturnType<typeof withDefaultColumns>> | undefined;
 
@@ -21,12 +23,16 @@ test.afterAll(async ({ browser }) => {
   await purge(page, "/databases", "E2E ERP");
   await purge(page, "/servers", "E2E-SRV");
   await purge(page, "/services", "E2E Servico");
+  // Depois dos bancos de dados: as bases de dados (e as suas ligações) já foram apagadas
+  await purge(page, "/applications", "E2E AppCatalogo");
   await page.close();
 });
 
 test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async ({ page }) => {
   const service = await page.request.post("/api/proxy/services", { data: { name: SERVICE } });
   expect(service.status()).toBe(201);
+  const application = await page.request.post("/api/proxy/applications", { data: { name: APPLICATION } });
+  expect(application.status()).toBe(201);
 
   // Dashboard antes, para comparar
   await page.goto("/");
@@ -76,9 +82,19 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await sheet(page).getByRole("button", { name: "Adicionar base de dados" }).click();
   for (const name of ["Vendas", "Compras"]) {
     await page.locator("#hosted-database-name").fill(name);
+    if (name === "Vendas") {
+      // Uma ou mais aplicações por base de dados
+      const applications = page.locator("#hosted-database-applications");
+      await applications.click();
+      await applications.fill(APPLICATION.toLowerCase());
+      await page.getByRole("option", { name: APPLICATION }).click();
+      await page.locator("#hosted-database-name").click(); // fecha a lista
+    }
     await sheet(page).getByRole("button", { name: "Guardar" }).click();
     await expect(sheet(page).locator("tbody").getByText(name, { exact: true })).toBeVisible();
   }
+  await expect(sheet(page).locator("tbody tr").filter({ hasText: "Vendas" })).toContainText(APPLICATION);
+  await expect(sheet(page).locator("tbody tr").filter({ hasText: "Compras" })).not.toContainText(APPLICATION);
   await page.locator("#hosted-database-name").fill("vendas");
   await sheet(page).getByRole("button", { name: "Guardar" }).click();
   await expect(page.getByText("Já existe uma base de dados com este nome neste banco de dados.")).toBeVisible();
@@ -164,7 +180,7 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
 
   // ---- Infraestrutura: o serviço mostra o servidor no ambiente Produção ----
   await page.goto("/infrastructure");
-  await expect(page.getByText("Escolha um serviço para ver o diagrama")).toBeVisible();
+  await expect(page.getByText("Escolha um serviço ou uma aplicação para ver o diagrama")).toBeVisible();
   const combobox = page.getByRole("combobox", { name: "Serviço", exact: true });
   await combobox.click();
   await combobox.fill(SERVICE.toLowerCase());
@@ -191,4 +207,18 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   expect(download.suggestedFilename()).toMatch(/^infraestrutura-e2e-servico-\d+-\d{4}-\d{2}-\d{2}\.pdf$/);
   const pdf = await download.path();
   expect(fs.readFileSync(pdf).subarray(0, 5).toString()).toBe("%PDF-");
+
+  // ---- Infraestrutura por aplicação: o servidor com o nome da base associada ----
+  const appCombobox = page.getByRole("combobox", { name: "Aplicação", exact: true });
+  await appCombobox.click();
+  await appCombobox.fill(APPLICATION.toLowerCase());
+  await page.getByRole("option", { name: APPLICATION }).click();
+  await expect(page).toHaveURL(/[?&]application=/);
+  await expect(page).not.toHaveURL(/[?&]service=/);
+  await expect(combobox).toHaveValue("");
+  const appNode = page.getByRole("region", { name: "Produção" }).getByRole("button", { name: new RegExp(`^${SERVER}`) });
+  await expect(appNode).toContainText("1 base da aplicação");
+  await expect(appNode).toContainText("Vendas");
+  await expect(appNode).not.toContainText("Compras");
+  await expectAccessible(page, "diagrama de infraestrutura por aplicação");
 });

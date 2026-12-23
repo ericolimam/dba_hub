@@ -5,6 +5,7 @@ import type { DbmsRepository } from "../dbms/dbms.repository.js";
 import type { OperatingSystemRepository } from "../operating-systems/operating-systems.repository.js";
 import type { ServerRepository } from "../servers/servers.repository.js";
 import type { ServiceRepository } from "../services/services.repository.js";
+import type { ApplicationRepository } from "../applications/applications.repository.js";
 import type {
   Database,
   DatabaseInput,
@@ -53,8 +54,17 @@ export class InMemoryDatabaseRepository implements DatabaseRepository {
       dbms: DbmsRepository;
       operatingSystems: OperatingSystemRepository;
       services: ServiceRepository;
+      /** Para o nome das aplicações das bases de dados (opcional nos testes que não as usam). */
+      applications?: ApplicationRepository;
     },
   ) {}
+
+  private async applicationRefs(ids: string[]) {
+    const refs = await Promise.all(
+      ids.map(async (id) => ({ id, name: (await this.deps.applications?.findById(id))?.name ?? "" })),
+    );
+    return refs.sort((a, b) => a.name.localeCompare(b.name));
+  }
 
   async list(params: DatabaseListParams) {
     const all = await Promise.all(this.items.map((item) => this.expand(item)));
@@ -219,11 +229,12 @@ export class InMemoryDatabaseRepository implements DatabaseRepository {
     return entry ? { ...entry } : null;
   }
 
-  async createHostedDatabase(databaseId: string, data: HostedDatabaseInput, createdById: string) {
+  async createHostedDatabase(databaseId: string, { applicationIds, ...data }: HostedDatabaseInput, createdById: string) {
     const entry: HostedDatabaseEntry = {
       id: randomUUID(),
       databaseId,
       ...data,
+      applications: await this.applicationRefs(applicationIds),
       createdAt: this.now(),
       createdBy: { id: createdById, name: "Utilizador Teste" },
     };
@@ -231,10 +242,11 @@ export class InMemoryDatabaseRepository implements DatabaseRepository {
     return { ...entry };
   }
 
-  async updateHostedDatabase(id: string, data: Partial<HostedDatabaseInput>) {
+  async updateHostedDatabase(id: string, { applicationIds, ...data }: Partial<HostedDatabaseInput>) {
     const entry = this.hostedDatabaseItems.find((item) => item.id === id);
     if (!entry) throw new Error("not found");
     Object.assign(entry, data);
+    if (applicationIds) entry.applications = await this.applicationRefs(applicationIds);
     return { ...entry };
   }
 

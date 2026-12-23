@@ -115,6 +115,7 @@ model User {
   createdOperatingSystems OperatingSystem[]     @relation("OperatingSystemCreatedBy")
   createdDbms             Dbms[]                @relation("DbmsCreatedBy")
   createdServices         Service[]             @relation("ServiceCreatedBy")
+  createdApplications     Application[]         @relation("ApplicationCreatedBy")
   createdServers          Server[]              @relation("ServerCreatedBy")
   createdDatabases        Database[]            @relation("DatabaseCreatedBy")
   createdDbmsVersions     DatabaseDbmsVersion[] @relation("DbmsVersionCreatedBy")
@@ -262,6 +263,21 @@ model Service {
   @@map("services")
 }
 
+model Application {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById String?  @map("created_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  createdBy       User?                       @relation("ApplicationCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  hostedDatabases HostedDatabaseApplication[]
+
+  @@map("applications")
+}
+
 model Server {
   id                String    @id @default(uuid()) @db.Uuid
   name              String    @unique
@@ -364,14 +380,29 @@ model HostedDatabase {
   createdAt   DateTime @default(now()) @map("created_at")
   createdById String?  @map("created_by_id") @db.Uuid
 
-  database  Database @relation(fields: [databaseId], references: [id], onDelete: Cascade)
-  createdBy User?    @relation("HostedDatabaseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  database     Database                    @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+  createdBy    User?                       @relation("HostedDatabaseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  applications HostedDatabaseApplication[]
 
   @@unique([databaseId, name])
   @@map("hosted_databases")
 }
 
 /// Serviços associados a um banco de dados.
+/// Aplicações que usam cada base de dados hospedada (muitos para muitos)
+model HostedDatabaseApplication {
+  hostedDatabaseId String   @map("hosted_database_id") @db.Uuid
+  applicationId    String   @map("application_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  hostedDatabase HostedDatabase @relation(fields: [hostedDatabaseId], references: [id], onDelete: Cascade)
+  application    Application    @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+
+  @@id([hostedDatabaseId, applicationId])
+  @@index([applicationId])
+  @@map("hosted_database_applications")
+}
+
 model DatabaseService {
   databaseId String   @map("database_id") @db.Uuid
   serviceId  String   @map("service_id") @db.Uuid

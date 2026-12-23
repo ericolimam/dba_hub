@@ -65,14 +65,18 @@ async function seed() {
   };
   const pg = await database("PG", srvA.id, postgres.id, sales.id);
   await database("MY", srvA.id, mysql.id, sales.id);
-  await database("PG-TST", srvB.id, postgres.id, sales.id, true, true);
+  const pgTst = await database("PG-TST", srvB.id, postgres.id, sales.id, true, true);
   await database("Velho", srvB.id, mysql.id, sales.id, false);
   await database("Outro", srvB.id, mysql.id, other.id);
 
   await ctx.databaseRepository.createDbmsVersion(pg.id, { version: "16.4", appliedAt: null, notes: null, isCurrent: true }, userId);
-  await ctx.databaseRepository.createHostedDatabase(pg.id, { name: "faturas", notes: null }, userId);
-  await ctx.databaseRepository.createHostedDatabase(pg.id, { name: "clientes", notes: null }, userId);
-  return { sales };
+  const portal = await ctx.applicationRepository.create({ name: "Portal", description: null, active: true }, userId);
+  const crm = await ctx.applicationRepository.create({ name: "CRM", description: null, active: true }, userId);
+  await ctx.databaseRepository.createHostedDatabase(pg.id, { name: "faturas", notes: null, applicationIds: [portal.id] }, userId);
+  await ctx.databaseRepository.createHostedDatabase(pg.id, { name: "clientes", notes: null, applicationIds: [portal.id, crm.id] }, userId);
+  await ctx.databaseRepository.createHostedDatabase(pg.id, { name: "logs", notes: null, applicationIds: [] }, userId);
+  await ctx.databaseRepository.createHostedDatabase(pgTst.id, { name: "faturas_tst", notes: null, applicationIds: [portal.id] }, userId);
+  return { sales, portal, crm };
 }
 
 describe("GET /infrastructure", () => {
@@ -87,8 +91,9 @@ describe("GET /infrastructure", () => {
     expect(response.statusCode).toBe(200);
     const body = response.json();
 
-    expect(body.service).toEqual({ id: sales.id, name: "Vendas" });
-    expect(body.totals).toEqual({ environments: 2, servers: 2, databases: 3, hostedDatabases: 2 });
+    expect(body.kind).toBe("service");
+    expect(body.subject).toEqual({ id: sales.id, name: "Vendas" });
+    expect(body.totals).toEqual({ environments: 2, servers: 2, databases: 3, hostedDatabases: 4 });
     expect(body.environments.map((e: { name: string }) => e.name)).toEqual(["Produção", "Testes"]);
 
     const [srvA] = body.environments[0].servers;
@@ -103,7 +108,7 @@ describe("GET /infrastructure", () => {
       ["PG", "PostgreSQL"],
     ]);
     expect(srvA.databases[1].currentDbmsVersion).toBe("16.4");
-    expect(srvA.databases[1].hostedDatabases.map((h: { name: string }) => h.name)).toEqual(["clientes", "faturas"]);
+    expect(srvA.databases[1].hostedDatabases.map((h: { name: string }) => h.name)).toEqual(["clientes", "faturas", "logs"]);
 
     // Só o banco ativo do serviço; "Velho" (inativo) e "Outro" (outro serviço) ficam de fora
     expect(body.environments[1].servers[0].databases.map((d: { name: string }) => d.name)).toEqual(["PG-TST"]);
@@ -113,6 +118,38 @@ describe("GET /infrastructure", () => {
 
     // Consulta: não regista auditoria
     expect(ctx.auditRepository.entries.length).toBe(auditBefore);
+  });
+
+  it("aplicação: só os bancos com bases associadas, e só essas bases", async () => {
+    const { portal, crm } = await seed();
+    const headers = tokenFor(ctx.users.admin.id);
+    const response = await ctx.app.inject({ method: "GET", url: `/infrastructure?applicationId=${portal.id}`, headers });
+    expect(response.statusCode).toBe(200);
+    const body = response.json();
+    expect(body.kind).toBe("application");
+    expect(body.subject).toEqual({ id: portal.id, name: "Portal" });
+    expect(body.totals).toEqual({ environments: 2, servers: 2, databases: 2, hostedDatabases: 3 });
+    const [srvA] = body.environments[0].servers;
+    // "MY" não tem bases da aplicação; em "PG", "logs" não é da aplicação
+    expect(srvA.databases.map((d: { name: string }) => d.name)).toEqual(["PG"]);
+    expect(srvA.databases[0].hostedDatabases.map((h: { name: string }) => h.name)).toEqual(["clientes", "faturas"]);
+    expect(body.environments[1].servers[0].databases[0].hostedDatabases.map((h: { name: string }) => h.name)).toEqual([
+      "faturas_tst",
+    ]);
+
+    const other = (await ctx.app.inject({ method: "GET", url: `/infrastructure?applicationId=${crm.id}`, headers })).json();
+    expect(other.totals).toEqual({ environments: 1, servers: 1, databases: 1, hostedDatabases: 1 });
+  });
+
+  it("indica um serviço ou uma aplicação, não os dois", async () => {
+    const headers = tokenFor(ctx.users.admin.id);
+    const id = "00000000-0000-4000-8000-000000000000";
+    const none = await ctx.app.inject({ method: "GET", url: "/infrastructure", headers });
+    expect(none.statusCode).toBe(400);
+    const both = await ctx.app.inject({ method: "GET", url: `/infrastructure?serviceId=${id}&applicationId=${id}`, headers });
+    expect(both.statusCode).toBe(400);
+    const missing = await ctx.app.inject({ method: "GET", url: `/infrastructure?applicationId=${id}`, headers });
+    expect(missing.json().error.code).toBe("APPLICATION_NOT_FOUND");
   });
 
   it("serviço inexistente: 404; serviceId inválido: 400", async () => {
@@ -143,6 +180,8 @@ describe("GET /infrastructure", () => {
     const options = await ctx.app.inject({ method: "GET", url: "/services/options", headers });
     expect(options.statusCode).toBe(200);
     expect(options.json().data.map((s: { name: string }) => s.name)).toContain("Vendas");
+    const applications = await ctx.app.inject({ method: "GET", url: "/applications/options", headers });
+    expect(applications.json().data.map((a: { name: string }) => a.name)).toEqual(["CRM", "Portal"]);
   });
 });
 
