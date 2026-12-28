@@ -217,6 +217,22 @@
         "deleteLabel": "Eliminar nota de {name}, {date}",
         "deleteTitle": "Eliminar nota",
         "deleteDescription": "Eliminar esta nota de {name}? Esta ação não pode ser anulada."
+      },
+      "export": {
+        "button": "Exportar para Excel",
+        "exporting": "A gerar o ficheiro Excel…",
+        "byDatabase": "Lista de bancos de dados",
+        "byDatabaseHint": "Uma linha por banco de dados, com os filtros aplicados",
+        "byHosted": "Lista de bases de dados",
+        "byHostedHint": "Uma linha por base de dados de cada servidor, com os filtros aplicados",
+        "sheetDatabases": "Bancos de dados",
+        "sheetHosted": "Bases de dados",
+        "database": "Banco de dados",
+        "hostedDatabase": "Nome da base",
+        "ipAddress": "Endereço IP",
+        "notes": "Notas",
+        "empty": "Não há registos para exportar com os filtros atuais.",
+        "done": "{count, plural, one {Ficheiro exportado com # linha.} other {Ficheiro exportado com # linhas.}}"
       }
     },
     "servers": {
@@ -878,6 +894,9 @@
       },
       "databases": {
         "get": "Listar bancos de dados (filtros por servidor, ambiente, SGBD, serviço, backup e réplica)",
+        "export": {
+          "get": "Exportar os bancos de dados filtrados, com as suas bases de dados (sem paginação)"
+        },
         "post": "Criar um banco de dados",
         "getOne": "Obter um banco de dados",
         "patchOne": "Alterar um banco de dados (só os campos enviados)",

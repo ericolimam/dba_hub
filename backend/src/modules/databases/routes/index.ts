@@ -51,6 +51,9 @@ const listQuery = listQuerySchema(DATABASE_SORT_FIELDS).extend({
     .optional(),
 });
 
+// Exportação: os mesmos filtros e ordem da lista, sem paginação
+const exportQuery = listQuery.omit({ limit: true, offset: true });
+
 const dbmsVersionFields = z.object({
   version: z.string().trim().min(1).max(50),
   appliedAt: optionalDate,
@@ -100,6 +103,10 @@ export const databaseRoutes: FastifyPluginAsyncZod<{ service: DatabaseService }>
 
   app.get("/", { schema: { querystring: listQuery }, preHandler: can("view") }, async (request) =>
     service.list(request.query),
+  );
+
+  app.get("/export", { schema: { querystring: exportQuery }, preHandler: can("view") }, async (request) =>
+    service.export(request.query),
   );
 
   app.get("/:id", { schema: { params: idParams }, preHandler: can("view") }, async (request) =>

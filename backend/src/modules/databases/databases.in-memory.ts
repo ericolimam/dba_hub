@@ -219,6 +219,14 @@ export class InMemoryDatabaseRepository implements DatabaseRepository {
       .map((entry) => ({ ...entry }));
   }
 
+  async hostedDatabasesOf(databaseIds: string[]) {
+    const ids = new Set(databaseIds);
+    return this.hostedDatabaseItems
+      .filter((entry) => ids.has(entry.databaseId))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((entry) => ({ ...entry }));
+  }
+
   async findHostedDatabase(databaseId: string, id: string) {
     const entry = this.hostedDatabaseItems.find((item) => item.id === id && item.databaseId === databaseId);
     return entry ? { ...entry } : null;

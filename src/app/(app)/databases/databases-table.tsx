@@ -17,6 +17,7 @@ import { useOptions, type NamedOption } from "@/hooks/use-options";
 import { api } from "@/lib/api-client";
 import { can } from "@/lib/session-user";
 import type { EnvironmentOptionData } from "../servers/server-form";
+import { DatabasesExport } from "./databases-export";
 import { HostedDatabasesHover } from "./hosted-databases-hover";
 import { DatabaseForm, type Database, type DbmsOptionData, type ServerOptionData } from "./database-form";
 
@@ -220,6 +221,7 @@ export function DatabasesTable() {
         onEdit={(row) => (setReadOnly(!canEdit), setJustCreated(false), setOpen(row))}
         readOnly={!canEdit}
         canDelete={canDelete}
+        toolbarActions={(query) => <DatabasesExport query={query} />}
       />
       <DatabaseForm
         key={current === undefined ? "closed" : (current?.id ?? "new")}

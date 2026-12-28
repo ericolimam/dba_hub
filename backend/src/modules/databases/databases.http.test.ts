@@ -357,6 +357,36 @@ describe("HTTP /databases", () => {
     expect((await request("DELETE", `/applications/${portal.id}`)).json().error.code).toBe("APPLICATION_IN_USE");
   });
 
+  it("exporta todos os bancos filtrados (sem paginação), pela ordem da lista, com as bases de dados", async () => {
+    const server = await createServer();
+    const other = await createServer({ name: "SRV-SQL-02", ipAddress: "10.0.0.11" });
+    const erp = await createDatabase(server.id, "ERP");
+    const crm = await createDatabase(server.id, "CRM");
+    const hr = await createDatabase(other.id, "RH");
+    const portal = (await request("POST", "/applications", { name: "Portal" })).json() as { id: string };
+    await request("POST", `/databases/${erp.id}/hosted-databases`, { name: "Vendas", applicationIds: [portal.id] });
+    await request("POST", `/databases/${erp.id}/hosted-databases`, { name: "Compras" });
+    await request("POST", `/databases/${hr.id}/hosted-databases`, { name: "Salarios" });
+
+    const all = await request("GET", "/databases/export?sort=name&order=desc");
+    expect(all.statusCode).toBe(200);
+    const body = all.json() as { total: number; data: { name: string; hostedDatabases: { name: string; applications: { name: string }[] }[] }[] };
+    expect(body.total).toBe(3);
+    expect(body.data.map((row) => row.name)).toEqual(["RH", "ERP", "CRM"]);
+    expect(body.data[1]?.hostedDatabases.map((entry) => entry.name)).toEqual(["Compras", "Vendas"]);
+    expect(body.data[1]?.hostedDatabases[1]?.applications).toEqual([{ id: portal.id, name: "Portal" }]);
+    expect(body.data[2]?.hostedDatabases).toEqual([]);
+
+    // Os mesmos filtros e pesquisa da lista; limit/offset não se aplicam
+    const filtered = (await request("GET", `/databases/export?serverId=${server.id}&q=erp&limit=1`)).json();
+    expect(filtered.data.map((row: { id: string }) => row.id)).toEqual([erp.id]);
+    expect(crm.id).toBeTruthy();
+
+    // Exportar exige databases.view
+    const reader = tokenFor(ctx.users.reader.id);
+    expect((await request("GET", "/databases/export", undefined, reader)).statusCode).toBe(403);
+  });
+
   it("sublistas exigem databases.edit para alterar; a auditoria regista com o nome do banco de dados", async () => {
     const database = await createDatabase((await createServer()).id);
     const reader = tokenFor(ctx.users.reader.id);

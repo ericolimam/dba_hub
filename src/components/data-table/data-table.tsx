@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -80,6 +80,11 @@ interface DataTableProps<T extends { id: string }> {
   createLabel?: string;
   /** Parâmetros fixos enviados ao backend (ex.: filtros externos); ao mudarem, volta à primeira página. */
   params?: Record<string, string | undefined>;
+  /**
+   * Botões extra na barra de ferramentas (ex.: exportar). Recebem a pesquisa, a ordenação e os filtros
+   * em vigor, tal como são enviados ao backend, mas sem a paginação.
+   */
+  toolbarActions?: (query: Record<string, string | undefined>) => ReactNode;
 }
 
 /**
@@ -99,6 +104,7 @@ export function DataTable<T extends { id: string }>({
   canEditRow,
   createLabel,
   params: externalParams,
+  toolbarActions,
 }: DataTableProps<T>) {
   const t = useTranslations();
   const errorMessage = useErrorMessage();
@@ -130,15 +136,15 @@ export function DataTable<T extends { id: string }>({
   const dragRef = useRef<{ id: string; startX: number; base: ColumnWidths; latest?: ColumnWidths } | null>(null);
   const widths = dragWidths ?? savedWidths;
 
-  const params = {
-    limit: pageSize,
-    offset: page * pageSize,
+  // Pesquisa, ordenação e filtros em vigor (também usados pelos botões extra, como exportar)
+  const currentQuery: Record<string, string | undefined> = {
     q: q || undefined,
     sort: sort?.key,
     order: sort?.order,
     ...externalParams,
     ...filterValues,
   };
+  const params = { limit: pageSize, offset: page * pageSize, ...currentQuery };
 
   const query = useQuery({
     queryKey: [resource, params],
@@ -338,6 +344,8 @@ export function DataTable<T extends { id: string }>({
               updating={query.isPlaceholderData}
             />
           )}
+
+          {toolbarActions?.(currentQuery)}
 
           <DropdownMenu>
             <DropdownMenuTrigger

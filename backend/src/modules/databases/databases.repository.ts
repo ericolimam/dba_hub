@@ -149,6 +149,8 @@ export interface DatabaseRepository {
 
   // Bases de dados da instância (por nome)
   hostedDatabases(databaseId: string): Promise<HostedDatabaseEntry[]>;
+  /** Bases de dados de vários bancos de dados de uma vez (exportação), por nome. */
+  hostedDatabasesOf(databaseIds: string[]): Promise<HostedDatabaseEntry[]>;
   findHostedDatabase(databaseId: string, id: string): Promise<HostedDatabaseEntry | null>;
   /** Mesmo nome no mesmo banco de dados, sem distinção de maiúsculas/minúsculas. */
   findHostedDatabaseByName(databaseId: string, name: string): Promise<HostedDatabaseEntry | null>;
@@ -420,6 +422,16 @@ export class PrismaDatabaseRepository implements DatabaseRepository {
   async hostedDatabases(databaseId: string) {
     const rows = await this.prisma.hostedDatabase.findMany({
       where: { databaseId },
+      select: hostedDatabaseSelect,
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+    });
+    return rows.map(toHostedDatabase);
+  }
+
+  async hostedDatabasesOf(databaseIds: string[]) {
+    if (databaseIds.length === 0) return [];
+    const rows = await this.prisma.hostedDatabase.findMany({
+      where: { databaseId: { in: databaseIds } },
       select: hostedDatabaseSelect,
       orderBy: [{ name: "asc" }, { id: "asc" }],
     });

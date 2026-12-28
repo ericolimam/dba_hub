@@ -217,6 +217,22 @@
         "deleteLabel": "Delete note by {name}, {date}",
         "deleteTitle": "Delete note",
         "deleteDescription": "Delete this note by {name}? This action cannot be undone."
+      },
+      "export": {
+        "button": "Export to Excel",
+        "exporting": "Generating the Excel file…",
+        "byDatabase": "Database list",
+        "byDatabaseHint": "One row per database, with the current filters",
+        "byHosted": "Hosted database list",
+        "byHostedHint": "One row per hosted database on each server, with the current filters",
+        "sheetDatabases": "Databases",
+        "sheetHosted": "Hosted databases",
+        "database": "Database",
+        "hostedDatabase": "Hosted database",
+        "ipAddress": "IP address",
+        "notes": "Notes",
+        "empty": "There are no records to export with the current filters.",
+        "done": "{count, plural, one {File exported with # row.} other {File exported with # rows.}}"
       }
     },
     "servers": {
@@ -878,6 +894,9 @@
       },
       "databases": {
         "get": "List databases (filters by server, environment, DBMS, service, backup and replica)",
+        "export": {
+          "get": "Export the filtered database servers with their databases (no pagination)"
+        },
         "post": "Create a database",
         "getOne": "Get a database",
         "patchOne": "Update a database (only the fields sent)",

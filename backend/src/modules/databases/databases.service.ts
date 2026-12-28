@@ -13,11 +13,22 @@ import type {
   DatabaseListParams,
   DatabaseRepository,
   DbmsVersionInput,
+  HostedDatabaseEntry,
   HostedDatabaseInput,
   OsVersionInput,
 } from "./databases.repository.js";
 
 const MODULE = "databases";
+
+/** Limite de bancos de dados numa exportação (muito acima do catálogo atual). */
+export const EXPORT_MAX_DATABASES = 5000;
+
+export type DatabaseExportParams = Omit<DatabaseListParams, "limit" | "offset">;
+
+/** Banco de dados exportado, com as suas bases de dados. */
+export interface DatabaseExportRow extends Database {
+  hostedDatabases: HostedDatabaseEntry[];
+}
 
 /**
  * Bancos de dados e as suas sublistas (histórico de versões do SGBD e do SO, serviços associados).
@@ -43,6 +54,21 @@ export class DatabaseService {
 
   list(params: DatabaseListParams) {
     return this.repository.list(params);
+  }
+
+  /**
+   * Todos os bancos de dados que correspondem aos filtros da lista (sem paginação), pela mesma ordem,
+   * cada um com as suas bases de dados. O frontend gera o Excel a partir daqui.
+   */
+  async export(params: DatabaseExportParams): Promise<{ data: DatabaseExportRow[]; total: number }> {
+    const { data, total } = await this.repository.list({ ...params, limit: EXPORT_MAX_DATABASES, offset: 0 });
+    const hosted = await this.repository.hostedDatabasesOf(data.map((database) => database.id));
+    const byDatabase = new Map<string, HostedDatabaseEntry[]>();
+    for (const entry of hosted) byDatabase.set(entry.databaseId, [...(byDatabase.get(entry.databaseId) ?? []), entry]);
+    return {
+      data: data.map((database) => ({ ...database, hostedDatabases: byDatabase.get(database.id) ?? [] })),
+      total,
+    };
   }
 
   async get(id: string) {
