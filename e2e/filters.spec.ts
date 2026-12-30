@@ -16,7 +16,7 @@ test("painel de filtros: opções, contagem, ordenação e limpar", async ({ pag
   const panel = sheet(page);
   await expect(panel.getByRole("heading", { name: "Filtrar" })).toBeVisible();
   const row = (name: string) => panel.getByRole("button", { name: new RegExp(`^${name}`) });
-  await expect(row("Ordenar por")).toContainText("Banco de dados · Crescente");
+  await expect(row("Ordenar por")).toContainText("Instância · Crescente");
   await expect(row("Ambiente")).toContainText("Todos");
   await expect(panel.getByRole("button", { name: "Limpar" })).toHaveCount(0);
   await expectAccessible(page, "painel de filtros");
@@ -59,7 +59,7 @@ test("painel de filtros: opções, contagem, ordenação e limpar", async ({ pag
   await trigger.click();
   await panel.getByRole("button", { name: "Limpar" }).click();
   await expect(row("Ambiente")).toContainText("Todos");
-  await expect(row("Ordenar por")).toContainText("Banco de dados · Crescente");
+  await expect(row("Ordenar por")).toContainText("Instância · Crescente");
   await panel.getByRole("button", { name: "Fechar" }).click();
   await expect(panel).toBeHidden();
   await expect(trigger).toHaveText("Filtrar");

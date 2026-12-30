@@ -43,6 +43,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 | `AUTH_URL` | O endereço público da aplicação, por exemplo `https://dbahub.tml.pt` |
 | `INTERNAL_TOKEN_SECRET` | O mesmo valor que em `backend/.env` |
 | `BACKEND_URL` | `http://127.0.0.1:3333` |
+| `APP_LOCALES` | Opcional. Idiomas ativos separados por vírgulas; o primeiro é o idioma por omissão. Sem esta variável a aplicação só tem inglês e o seletor de idioma fica oculto. Para voltar aos três idiomas: `pt,en,es` (reiniciar a aplicação) |
 
 Os ficheiros `.env` e `.env.local` estão no `.gitignore`. Não os copie para o repositório e restrinja o acesso a eles no servidor.
 

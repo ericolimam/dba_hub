@@ -15,12 +15,13 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import type { Locale } from "@/i18n/config";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { DocsMenu } from "./docs-menu";
 import { breadcrumbFor } from "./nav-config";
 import { NotificationsBell } from "./notifications-bell";
 
-export function Topbar() {
+export function Topbar({ locales }: { locales: readonly Locale[] }) {
   const t = useTranslations();
   const pathname = usePathname();
   const crumbs = breadcrumbFor(pathname);
@@ -49,7 +50,7 @@ export function Topbar() {
       </Breadcrumb>
       <div className="flex items-center gap-0.5">
         <NotificationsBell />
-        <LanguageSwitcher />
+        <LanguageSwitcher locales={locales} />
         <ThemeToggle />
         <DocsMenu />
       </div>

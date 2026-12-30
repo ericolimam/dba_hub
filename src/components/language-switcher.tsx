@@ -14,14 +14,17 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LOCALES, LOCALE_LABELS } from "@/i18n/config";
+import { LOCALE_LABELS, type Locale } from "@/i18n/config";
 import { setLocale } from "@/i18n/actions";
 
-export function LanguageSwitcher() {
+/** Seletor de idioma; não aparece quando só há um idioma ativo (APP_LOCALES). */
+export function LanguageSwitcher({ locales }: { locales: readonly Locale[] }) {
   const t = useTranslations("topbar");
   const locale = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+
+  if (locales.length < 2) return null;
 
   function change(value: string) {
     startTransition(async () => {
@@ -41,7 +44,7 @@ export function LanguageSwitcher() {
         <DropdownMenuGroup>
           <DropdownMenuLabel>{t("language")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={locale} onValueChange={change}>
-            {LOCALES.map((value) => (
+            {locales.map((value) => (
               <DropdownMenuRadioItem key={value} value={value}>
                 {LOCALE_LABELS[value]}
               </DropdownMenuRadioItem>

@@ -8,8 +8,8 @@ test("roda dentada: documentação da arquitetura (com PDF) e da API", async ({ 
   // ---- Menu da roda dentada ----
   await page.getByRole("button", { name: "Documentação técnica" }).click();
   const menu = page.getByRole("menu");
-  await expect(menu.getByRole("menuitem")).toHaveText(["Arquitetura", "API"]);
-  await menu.getByRole("menuitem", { name: "Arquitetura" }).click();
+  await expect(menu.getByRole("menuitem")).toHaveText(["Arquitetura técnica", "API"]);
+  await menu.getByRole("menuitem", { name: "Arquitetura técnica" }).click();
 
   // ---- Arquitetura ----
   await expect(page).toHaveURL(/\/docs\/architecture$/);
@@ -43,7 +43,7 @@ test("roda dentada: documentação da arquitetura (com PDF) e da API", async ({ 
   const create = page.locator("#api-databases").getByRole("button", { name: /^post \/databases criar/i });
   await create.click();
   const panel = page.locator("#api-databases [data-slot=collapsible-content]").first();
-  await expect(panel).toContainText("Bancos de dados · Incluir");
+  await expect(panel).toContainText("Instâncias · Criar");
   await expect(panel.getByRole("row", { name: /isBackup boolean Não Por omissão: false/ })).toBeVisible();
   await expectAccessible(page, "documentação da API com uma operação aberta");
 

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const LANGUAGES = [
   { code: "en", nav: ["Databases", "Servers", "Environments"], heading: "Dashboard", login: "Sign in" },
   { code: "es", nav: ["Bases de datos", "Servidores", "Entornos"], heading: "Panel", login: "Iniciar sesión" },
-  { code: "pt", nav: ["Bancos de dados", "Servidores", "Ambientes"], heading: "Dashboard", login: "Iniciar sessão" },
+  { code: "pt", nav: ["Instâncias", "Servidores", "Ambientes"], heading: "Dashboard", login: "Iniciar sessão" },
 ] as const;
 
 test("muda de idioma (EN, ES, PT) sem chaves por traduzir", async ({ page, context }) => {

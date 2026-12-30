@@ -4,11 +4,11 @@ import { expectAccessible } from "./helpers";
 // Todos os ecrãs, nos dois temas: sem violações graves/críticas de WCAG 2.1 AA
 const PAGES = [
   ["/", "Dashboard"],
-  ["/databases", "Bancos de dados"],
+  ["/databases", "Instâncias"],
   ["/servers", "Servidores"],
-  ["/infrastructure", "Infraestrutura"],
+  ["/infrastructure", "Arquitetura"],
   ["/environments", "Ambientes"],
-  ["/operating-systems", "Sistemas operacionais"],
+  ["/operating-systems", "Sistemas operativos"],
   ["/dbms", "SGBD"],
   ["/vendors", "Fornecedores"],
   ["/services", "Serviços"],
@@ -52,12 +52,12 @@ for (const scheme of ["light", "dark"] as const) {
       await expectAccessible(page, `diagrama de infraestrutura (${scheme})`);
     });
 
-    test("formulário de banco de dados aberto", async ({ page }) => {
+    test("formulário de instância aberto", async ({ page }) => {
       await page.goto("/databases");
-      await page.getByRole("button", { name: "Novo banco de dados" }).click();
+      await page.getByRole("button", { name: "Nova instância" }).click();
       await expect(page.locator("#database-name")).toBeFocused();
       await page.waitForTimeout(500); // animação do painel
-      await expectAccessible(page, `formulário de banco de dados (${scheme})`);
+      await expectAccessible(page, `formulário de instância (${scheme})`);
     });
   });
 }

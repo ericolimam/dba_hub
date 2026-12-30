@@ -13,8 +13,28 @@ export function adminPassword(): string {
   return match[1]!.trim().replace(/^"|"$/g, "");
 }
 
+/**
+ * Os testes estão escritos em português: precisam de um servidor com os três idiomas ativos
+ * (APP_LOCALES=pt,en,es; por omissão a aplicação só tem inglês) e do cookie do idioma em "pt".
+ */
+export const PT_LOCALE_COOKIE = {
+  name: "NEXT_LOCALE",
+  value: "pt",
+  domain: new URL(process.env.E2E_BASE_URL ?? "http://localhost:3000").hostname,
+  path: "/",
+  expires: -1,
+  httpOnly: false,
+  secure: false,
+  sameSite: "Lax" as const,
+};
+
 export async function login(page: Page, email = ADMIN_EMAIL, password = adminPassword()) {
+  await page.context().addCookies([PT_LOCALE_COOKIE]);
   await page.goto("/login");
+  const lang = await page.locator("html").getAttribute("lang");
+  if (lang !== "pt") {
+    throw new Error(`A aplicação está em "${lang}". Os testes E2E precisam do português: arranque o servidor com APP_LOCALES=pt,en,es.`);
+  }
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();

@@ -9,11 +9,11 @@ test.afterAll(async ({ browser }) => {
   await page.close();
 });
 
-test("aplicações: menu Cadastros, criar, editar, eliminar e auditoria", async ({ page }) => {
+test("aplicações: menu Registos, criar, editar, eliminar e auditoria", async ({ page }) => {
   await page.goto("/");
   const link = page.getByRole("link", { name: "Aplicações" });
-  // O grupo Cadastros pode estar fechado
-  if (!(await link.isVisible())) await page.getByRole("button", { name: "Cadastros" }).click();
+  // O grupo Registos pode estar fechado
+  if (!(await link.isVisible())) await page.getByRole("button", { name: "Registos" }).click();
   await link.click();
   await expect(page.getByRole("heading", { level: 1, name: "Aplicações" })).toBeVisible();
 

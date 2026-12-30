@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pdfFileName, planBands } from "./export-pdf";
 
-describe("PDF da infraestrutura", () => {
+describe("PDF da arquitetura", () => {
   it("põe ambientes pequenos na mesma faixa, até 3 servidores lado a lado", () => {
     expect(planBands([1, 1])).toEqual([[0, 1]]);
     expect(planBands([1, 1, 1, 1])).toEqual([[0, 1, 2], [3]]);
@@ -12,8 +12,8 @@ describe("PDF da infraestrutura", () => {
   });
 
   it("nome do ficheiro sem acentos nem espaços", () => {
-    expect(pdfFileName("Infraestrutura", "Monitorização / BI", new Date(2026, 11, 19))).toBe(
-      "infraestrutura-monitorizacao-bi-2026-12-19.pdf",
+    expect(pdfFileName("Arquitetura", "Monitorização / BI", new Date(2026, 11, 19))).toBe(
+      "arquitetura-monitorizacao-bi-2026-12-19.pdf",
     );
   });
 });

@@ -3,8 +3,8 @@ import { buildExportSheet, type DatabaseExportRow, type ExportLabels } from "./e
 import { exportFileName } from "@/lib/pdf-file-name";
 
 const labels: ExportLabels = {
-  module: "Bancos de dados",
-  sheet: { databases: "Bancos de dados", hostedDatabases: "Bases de dados" },
+  module: "Instâncias",
+  sheet: { databases: "Instâncias", hostedDatabases: "Bases de dados" },
   yes: "Sim",
   no: "Não",
   active: "Ativo",
@@ -75,7 +75,7 @@ describe("buildExportSheet", () => {
 
   it("lista de bancos de dados: uma linha por banco, com o número de bases", () => {
     const sheet = buildExportSheet("databases", rows, labels);
-    expect(sheet.name).toBe("Bancos de dados");
+    expect(sheet.name).toBe("Instâncias");
     expect(sheet.columns).toHaveLength(sheet.rows[0]?.length ?? 0);
     expect(sheet.rows.map((row) => row[0])).toEqual(["ERP", "CRM"]);
     expect(sheet.rows[0]).toEqual([
@@ -112,8 +112,8 @@ describe("buildExportSheet", () => {
 
 describe("exportFileName", () => {
   it("sem acentos e com a extensão pedida", () => {
-    expect(exportFileName("Bancos de dados", "Bases de dados", "xlsx", new Date(2026, 11, 28))).toBe(
-      "bancos-de-dados-bases-de-dados-2026-12-28.xlsx",
+    expect(exportFileName("Instâncias", "Bases de dados", "xlsx", new Date(2026, 11, 28))).toBe(
+      "instancias-bases-de-dados-2026-12-28.xlsx",
     );
   });
 });

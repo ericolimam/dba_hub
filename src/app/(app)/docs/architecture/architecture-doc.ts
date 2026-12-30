@@ -94,6 +94,7 @@ const ENV: [string, string, string][] = [
   [".env.local", "AUTH_URL", "authUrl"],
   [".env.local", "INTERNAL_TOKEN_SECRET", "internalTokenSecret"],
   [".env.local", "BACKEND_URL", "backendUrl"],
+  [".env.local", "APP_LOCALES", "appLocales"],
   ["backend/.env", "DATABASE_URL", "databaseUrl"],
   ["backend/.env", "HOST / PORT", "hostPort"],
   ["backend/.env", "INTERNAL_TOKEN_SECRET", "internalTokenSecret"],

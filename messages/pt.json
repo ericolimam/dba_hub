@@ -23,8 +23,8 @@
     "inactiveSuffix": " (inativo)",
     "name": "Nome",
     "logo": "Logótipo",
-    "createdAt": "Data de cadastro",
-    "createdBy": "Utilizador de cadastro",
+    "createdAt": "Data de registo",
+    "createdBy": "Registado por",
     "system": "Sistema",
     "uploadImage": "Carregar imagem",
     "replaceImage": "Substituir",
@@ -39,12 +39,12 @@
   "nav": {
     "dashboard": "Dashboard",
     "catalog": "Catálogo",
-    "databases": "Bancos de dados",
+    "databases": "Instâncias",
     "servers": "Servidores",
-    "infrastructure": "Infraestrutura",
-    "registry": "Cadastros",
+    "infrastructure": "Arquitetura",
+    "registry": "Registos",
     "environments": "Ambientes",
-    "operatingSystems": "Sistemas operacionais",
+    "operatingSystems": "Sistemas operativos",
     "dbms": "SGBD",
     "vendors": "Fornecedores",
     "services": "Serviços",
@@ -54,7 +54,7 @@
     "profiles": "Perfis de acesso",
     "audit": "Auditoria",
     "docs": "Documentação",
-    "architecture": "Arquitetura",
+    "architecture": "Arquitetura técnica",
     "api": "API"
   },
   "table": {
@@ -69,7 +69,7 @@
     "empty": "(vazio)",
     "noResults": "Nenhum registo encontrado.",
     "selectRow": "Selecione um registo da lista.",
-    "showing": "A exibir {from}-{to} de {total}",
+    "showing": "A mostrar {from}-{to} de {total}",
     "perPage": "Por página:",
     "previous": "Página anterior",
     "next": "Página seguinte",
@@ -108,43 +108,43 @@
       "offline": "offline",
       "up": "ligada",
       "down": "indisponível",
-      "databases": "Bancos de dados",
-      "hostedDatabases": "Bases de dados hospedadas",
-      "hostedDetail": "Registadas nos bancos de dados ativos",
+      "databases": "Instâncias",
+      "hostedDatabases": "Bases de dados alojadas",
+      "hostedDetail": "Registadas nas instâncias ativas",
       "servers": "Servidores",
-      "cores": "Total de cores",
-      "coresDetail": "CPUs × cores por soquete dos servidores ativos",
+      "cores": "Total de núcleos",
+      "coresDetail": "CPUs × núcleos por socket dos servidores ativos",
       "dbmsInUse": "{count, plural, =0 {Nenhum SGBD em uso} one {# SGBD em uso} other {# SGBD em uso}}",
       "infraSplit": "{cloud} cloud · {onPrem} on-premises",
-      "byEnvironment": "Bancos de dados por ambiente",
-      "byEnvironmentHint": "O ambiente vem do servidor de cada banco de dados.",
-      "byDbms": "Bancos de dados por SGBD",
+      "byEnvironment": "Instâncias por ambiente",
+      "byEnvironmentHint": "O ambiente vem do servidor de cada instância.",
+      "byDbms": "Instâncias por SGBD",
       "dbmsVersions": "Versões do SGBD em uso",
-      "dbmsVersionsHint": "Versão marcada como atual no histórico de cada banco de dados.",
+      "dbmsVersionsHint": "Versão marcada como atual no histórico de cada instância.",
       "noVersion": "sem versão registada",
-      "byOperatingSystem": "Servidores por sistema operacional",
-      "byOperatingSystemHint": "Sistema operacional e versão de cada servidor ativo.",
-      "databasesCount": "{count, plural, =0 {nenhum banco de dados} one {# banco de dados} other {# bancos de dados}}",
+      "byOperatingSystem": "Servidores por sistema operativo",
+      "byOperatingSystemHint": "Sistema operativo e versão de cada servidor ativo.",
+      "databasesCount": "{count, plural, =0 {nenhuma instância} one {# instância} other {# instâncias}}",
       "serversCount": "{count, plural, =0 {nenhum servidor} one {# servidor} other {# servidores}}",
       "others": "{count, plural, =0 {Outros} other {Outros (#)}}",
-      "empty": "Ainda não há bancos de dados ativos.",
+      "empty": "Ainda não há instâncias ativas.",
       "emptyServers": "Ainda não há servidores ativos.",
       "category": "Categoria",
       "share": "Proporção",
       "total": "Total",
-      "noAccess": "O seu perfil não tem acesso aos bancos de dados nem aos servidores."
+      "noAccess": "O seu perfil não tem acesso às instâncias nem aos servidores."
     },
     "databases": {
-      "subtitle": "Bancos de dados catalogados na infraestrutura",
-      "name": "Banco de dados",
+      "subtitle": "Instâncias catalogadas na infraestrutura",
+      "name": "Instância",
       "server": "Servidor",
       "environment": "Ambiente",
       "dbms": "SGBD",
       "currentDbmsVersion": "Versão do SGBD",
       "currentOperatingSystem": "SO atual",
       "services": "Serviços",
-      "new": "Novo banco de dados",
-      "edit": "Editar banco de dados",
+      "new": "Nova instância",
+      "edit": "Editar instância",
       "selectServer": "Selecione o servidor",
       "selectDbms": "Selecione o SGBD",
       "environmentHint": "Herdado do servidor escolhido.",
@@ -158,12 +158,12 @@
         "notes": "Notas"
       },
       "history": {
-        "dbmsHint": "Histórico das versões do SGBD. A marcada como atual aparece na lista de bancos de dados.",
-        "osHint": "Histórico do sistema operacional onde o banco de dados correu.",
-        "servicesHint": "Serviços associados a este banco de dados.",
+        "dbmsHint": "Histórico das versões do SGBD. A marcada como atual aparece na lista de instâncias.",
+        "osHint": "Histórico do sistema operativo onde a instância correu.",
+        "servicesHint": "Serviços associados a esta instância.",
         "version": "Versão",
         "versionPlaceholder": "Ex.: 16.0.4135.4",
-        "operatingSystem": "Sistema operacional",
+        "operatingSystem": "Sistema operativo",
         "appliedAt": "Data de aplicação",
         "notes": "Notas",
         "current": "Atual",
@@ -180,7 +180,7 @@
         "linkedAt": "Associado em",
         "unlink": "Remover",
         "unlinkTitle": "Remover serviço",
-        "unlinkDescription": "Remover o serviço \"{name}\" deste banco de dados?"
+        "unlinkDescription": "Remover o serviço \"{name}\" desta instância?"
       },
       "hostedDatabases": "Bases de dados",
       "hosted": {
@@ -195,21 +195,21 @@
         "filter": "Filtrar bases de dados...",
         "total": "{count, plural, =0 {Sem bases de dados} one {# base de dados} other {# bases de dados}}",
         "keepOpen": "Depois de guardar, o editor fica aberto para adicionar a próxima.",
-        "popupTitle": "Bases de dados hospedadas",
+        "popupTitle": "Bases de dados alojadas",
         "popupEmpty": "Ainda não há bases de dados registadas.",
         "popupLabel": "{count, plural, =0 {0 bases de dados} one {# base de dados} other {# bases de dados}} em {name}"
       },
       "backup": "Backup",
-      "backupDescription": "Banco de dados de backup (por exemplo, uma cópia de segurança).",
+      "backupDescription": "Instância de backup (por exemplo, uma cópia de segurança).",
       "replica": "Réplica",
-      "replicaDescription": "Banco de dados que é uma réplica de outro.",
+      "replicaDescription": "Instância que é uma réplica de outra.",
       "backupYes": "Sim",
       "backupNo": "Não",
       "notes": {
         "new": "Nova nota",
-        "placeholder": "Escreva uma nota sobre este banco de dados...",
+        "placeholder": "Escreva uma nota sobre esta instância...",
         "add": "Adicionar nota",
-        "timeline": "Linha do tempo das notas",
+        "timeline": "Cronologia das notas",
         "empty": "Ainda não há notas.",
         "edited": "editada",
         "editField": "Texto da nota",
@@ -221,13 +221,13 @@
       "export": {
         "button": "Exportar para Excel",
         "exporting": "A gerar o ficheiro Excel…",
-        "byDatabase": "Lista de bancos de dados",
-        "byDatabaseHint": "Uma linha por banco de dados, com os filtros aplicados",
+        "byDatabase": "Lista de instâncias",
+        "byDatabaseHint": "Uma linha por instância, com os filtros aplicados",
         "byHosted": "Lista de bases de dados",
         "byHostedHint": "Uma linha por base de dados de cada servidor, com os filtros aplicados",
-        "sheetDatabases": "Bancos de dados",
+        "sheetDatabases": "Instâncias",
         "sheetHosted": "Bases de dados",
-        "database": "Banco de dados",
+        "database": "Instância",
         "hostedDatabase": "Nome da base",
         "ipAddress": "Endereço IP",
         "notes": "Notas",
@@ -236,25 +236,25 @@
       }
     },
     "servers": {
-      "subtitle": "Servidores que alojam os bancos de dados",
+      "subtitle": "Servidores que alojam as instâncias",
       "name": "Servidor",
       "ipAddress": "Endereço IP",
       "environment": "Ambiente",
-      "operatingSystem": "Sistema operacional",
+      "operatingSystem": "Sistema operativo",
       "cpuCount": "CPUs",
-      "coresPerSocket": "Cores por soquete",
-      "totalCores": "Total de cores",
+      "coresPerSocket": "Núcleos por socket",
+      "totalCores": "Total de núcleos",
       "infraType": "Infraestrutura",
       "infra": {
         "CLOUD": "Cloud",
         "ON_PREM": "On-premises"
       },
-      "databaseCount": "Bancos de dados",
+      "databaseCount": "Instâncias",
       "new": "Novo servidor",
       "edit": "Editar servidor",
       "selectEnvironment": "Selecione o ambiente",
-      "selectOperatingSystem": "Selecione o sistema operacional",
-      "totalCoresHint": "{cpus} × {cores} = {total} cores no total"
+      "selectOperatingSystem": "Selecione o sistema operativo",
+      "totalCoresHint": "{cpus} × {cores} = {total} núcleos no total"
     },
     "infrastructure": {
       "subtitle": "Servidores de cada serviço ou aplicação, agrupados por ambiente",
@@ -269,17 +269,17 @@
       "clearApplication": "Limpar aplicação",
       "openApplications": "Abrir lista de aplicações",
       "chooseService": "Escolha um serviço ou uma aplicação para ver o diagrama dos servidores onde estão.",
-      "empty": "{kind, select, application {Esta aplicação não tem bases de dados associadas em bancos de dados ativos.} other {Este serviço não tem bancos de dados ativos associados.}}",
+      "empty": "{kind, select, application {Esta aplicação não tem bases de dados associadas em instâncias ativas.} other {Este serviço não tem instâncias ativas associadas.}}",
       "exportPdf": "Exportar PDF",
       "exporting": "A gerar PDF…",
-      "diagramLabel": "{kind, select, application {Diagrama de infraestrutura da aplicação {name}} other {Diagrama de infraestrutura do serviço {name}}}",
-      "summary": "{environments, plural, =0 {nenhum ambiente} one {# ambiente} other {# ambientes}} · {servers, plural, =0 {nenhum servidor} one {# servidor} other {# servidores}} · {databases, plural, =0 {nenhum banco de dados} one {# banco de dados} other {# bancos de dados}} · {kind, select, application {{hosted, plural, =0 {nenhuma base da aplicação} one {# base da aplicação} other {# bases da aplicação}}} other {{hosted, plural, =0 {nenhuma base hospedada} one {# base hospedada} other {# bases hospedadas}}}}",
+      "diagramLabel": "{kind, select, application {Diagrama de arquitetura da aplicação {name}} other {Diagrama de arquitetura do serviço {name}}}",
+      "summary": "{environments, plural, =0 {nenhum ambiente} one {# ambiente} other {# ambientes}} · {servers, plural, =0 {nenhum servidor} one {# servidor} other {# servidores}} · {databases, plural, =0 {nenhuma instância} one {# instância} other {# instâncias}} · {kind, select, application {{hosted, plural, =0 {nenhuma base da aplicação} one {# base da aplicação} other {# bases da aplicação}}} other {{hosted, plural, =0 {nenhuma base alojada} one {# base alojada} other {# bases alojadas}}}}",
       "serversCount": "{count, plural, =0 {nenhum servidor} one {# servidor} other {# servidores}}",
-      "hostedCount": "{kind, select, application {{count, plural, =0 {Nenhuma base da aplicação} one {# base da aplicação} other {# bases da aplicação}}} other {{count, plural, =0 {Nenhuma base hospedada} one {# base hospedada} other {# bases hospedadas}}}}",
+      "hostedCount": "{kind, select, application {{count, plural, =0 {Nenhuma base da aplicação} one {# base da aplicação} other {# bases da aplicação}}} other {{count, plural, =0 {Nenhuma base alojada} one {# base alojada} other {# bases alojadas}}}}",
       "os": "SO",
       "dbms": "SGBD",
-      "hostedTitle": "{kind, select, application {Bases de dados da aplicação} other {Bases de dados hospedadas}}",
-      "hostedEmpty": "{kind, select, application {Nenhuma base desta aplicação neste servidor.} other {Nenhuma base hospedada registada para este serviço neste servidor.}}",
+      "hostedTitle": "{kind, select, application {Bases de dados da aplicação} other {Bases de dados alojadas}}",
+      "hostedEmpty": "{kind, select, application {Nenhuma base desta aplicação neste servidor.} other {Nenhuma base alojada registada para este serviço neste servidor.}}",
       "pdf": {
         "generated": "Gerado em {date} por {user}",
         "continued": "continuação",
@@ -288,7 +288,7 @@
       }
     },
     "environments": {
-      "subtitle": "Ambientes da infraestrutura (produção, homologação...)",
+      "subtitle": "Ambientes da infraestrutura (produção, qualidade...)",
       "name": "Ambiente",
       "color": "Cor",
       "new": "Novo ambiente",
@@ -296,13 +296,13 @@
       "preview": "Pré-visualização"
     },
     "operatingSystems": {
-      "subtitle": "Sistemas operacionais e versões",
-      "name": "Sistema operacional",
+      "subtitle": "Sistemas operativos e versões",
+      "name": "Sistema operativo",
       "version": "Versão",
       "vendor": "Fornecedor",
       "selectVendor": "Selecione um fornecedor",
-      "new": "Novo sistema operacional",
-      "edit": "Editar sistema operacional"
+      "new": "Novo sistema operativo",
+      "edit": "Editar sistema operativo"
     },
     "dbms": {
       "subtitle": "Sistemas gestores de bases de dados",
@@ -319,7 +319,7 @@
       "edit": "Editar fornecedor"
     },
     "services": {
-      "subtitle": "Serviços associáveis aos bancos de dados",
+      "subtitle": "Serviços associáveis às instâncias",
       "name": "Serviço",
       "new": "Novo serviço",
       "edit": "Editar serviço"
@@ -340,9 +340,9 @@
       "photo": "Fotografia",
       "profile": "Perfil de acesso",
       "selectProfile": "Selecione um perfil",
-      "password": "Password",
-      "newPassword": "Nova password",
-      "passwordHint": "Deixe em branco para manter a password atual.",
+      "password": "Palavra-passe",
+      "newPassword": "Nova palavra-passe",
+      "passwordHint": "Deixe em branco para manter a palavra-passe atual.",
       "lastLogin": "Último acesso"
     },
     "profiles": {
@@ -356,7 +356,7 @@
       "fullAccess": "Acesso total",
       "systemHint": "Perfil do sistema: tem sempre acesso total a todos os módulos e não pode ser eliminado.",
       "noPermissionsHint": "Sem permissões, os utilizadores deste perfil só veem o dashboard.",
-      "impliedViewHint": "Incluir, editar ou excluir dão também acesso a ver."
+      "impliedViewHint": "Criar, editar ou eliminar dão também acesso a ver."
     },
     "audit": {
       "subtitle": "Registo das ações dos utilizadores",
@@ -371,7 +371,7 @@
       "before": "Antes",
       "after": "Depois",
       "noChanges": "Sem dados de alteração.",
-      "passwordChanged": "Password alterada",
+      "passwordChanged": "Palavra-passe alterada",
       "permissionsOf": "Permissões: {module}",
       "periods": {
         "24h": "Últimas 24 horas",
@@ -380,10 +380,10 @@
         "90d": "Últimos 90 dias"
       },
       "actions": {
-        "CREATE": "Inclusão",
+        "CREATE": "Criação",
         "UPDATE": "Alteração",
-        "DELETE": "Exclusão",
-        "LOGIN": "Login"
+        "DELETE": "Eliminação",
+        "LOGIN": "Início de sessão"
       },
       "fields": {
         "id": "Id",
@@ -398,18 +398,18 @@
         "isSystem": "Perfil do sistema",
         "active": "Estado",
         "lastLoginAt": "Último acesso",
-        "createdAt": "Data de cadastro",
-        "createdBy": "Utilizador de cadastro",
-        "passwordChanged": "Password",
+        "createdAt": "Data de registo",
+        "createdBy": "Registado por",
+        "passwordChanged": "Palavra-passe",
         "ipAddress": "Endereço IP",
         "environment": "Ambiente",
         "environmentId": "Ambiente (id)",
-        "operatingSystem": "Sistema operacional",
-        "operatingSystemId": "Sistema operacional (id)",
+        "operatingSystem": "Sistema operativo",
+        "operatingSystemId": "Sistema operativo (id)",
         "cpuCount": "CPUs",
-        "coresPerSocket": "Cores por soquete",
+        "coresPerSocket": "Núcleos por socket",
         "infraType": "Infraestrutura",
-        "databaseCount": "Bancos de dados",
+        "databaseCount": "Instâncias",
         "server": "Servidor",
         "serverId": "Servidor (id)",
         "dbms": "SGBD",
@@ -426,12 +426,12 @@
         "color": "Cor",
         "vendor": "Fornecedor",
         "vendorId": "Fornecedor (id)",
-        "databaseId": "Banco de dados (id)",
+        "databaseId": "Instância (id)",
         "isBackup": "Backup",
         "isReplica": "Réplica",
         "content": "Nota",
         "editedAt": "Editada em",
-        "database": "Banco de dados"
+        "database": "Instância"
       }
     },
     "admin": {
@@ -447,16 +447,16 @@
     },
     "myProfile": {
       "title": "O meu perfil",
-      "subtitle": "Os seus dados e a sua password",
+      "subtitle": "Os seus dados e a sua palavra-passe",
       "details": "Dados pessoais",
       "saved": "Dados atualizados.",
       "photoUpdated": "Fotografia atualizada.",
-      "changePassword": "Alterar password",
-      "currentPassword": "Password atual",
-      "newPassword": "Nova password",
-      "confirmPassword": "Confirmar nova password",
-      "passwordsDontMatch": "As passwords não coincidem.",
-      "passwordChanged": "Password alterada."
+      "changePassword": "Alterar palavra-passe",
+      "currentPassword": "Palavra-passe atual",
+      "newPassword": "Nova palavra-passe",
+      "confirmPassword": "Confirmar nova palavra-passe",
+      "passwordsDontMatch": "As palavras-passe não coincidem.",
+      "passwordChanged": "Palavra-passe alterada."
     }
   },
   "topbar": {
@@ -476,7 +476,7 @@
     "title": "Iniciar sessão",
     "subtitle": "Introduza as suas credenciais para aceder",
     "email": "E-mail",
-    "password": "Password",
+    "password": "Palavra-passe",
     "submit": "Entrar",
     "submitting": "A entrar...",
     "expired": "A sua sessão terminou. Inicie sessão novamente.",
@@ -486,7 +486,7 @@
   },
   "errors": {
     "generic": "Ocorreu um erro inesperado. Tente novamente.",
-    "INVALID_CREDENTIALS": "E-mail ou password incorretos.",
+    "INVALID_CREDENTIALS": "E-mail ou palavra-passe incorretos.",
     "USER_INACTIVE": "O utilizador está inativo. Contacte o administrador.",
     "TOO_MANY_ATTEMPTS": "Demasiadas tentativas. Aguarde alguns minutos e tente novamente.",
     "LOGIN_FAILED": "Não foi possível iniciar sessão. Tente novamente.",
@@ -501,7 +501,7 @@
     "INTERNAL_ERROR": "Erro interno do servidor.",
     "VENDOR_NOT_FOUND": "Fornecedor não encontrado.",
     "VENDOR_NAME_TAKEN": "Já existe um fornecedor com este nome.",
-    "VENDOR_IN_USE": "O fornecedor está associado a sistemas operacionais ou SGBDs. Inative-o em vez de o eliminar.",
+    "VENDOR_IN_USE": "O fornecedor está associado a sistemas operativos ou SGBDs. Inative-o em vez de o eliminar.",
     "IMAGE_NOT_FOUND": "A imagem já não existe. Carregue-a novamente.",
     "FILE_REQUIRED": "Selecione um ficheiro.",
     "FILE_EMPTY": "O ficheiro está vazio.",
@@ -518,40 +518,40 @@
     "USER_IN_USE": "O utilizador tem atividade registada. Inative-o em vez de o eliminar.",
     "USER_SELF_LOCKOUT": "Não pode inativar, eliminar ou mudar o perfil do seu próprio utilizador.",
     "LAST_ADMIN": "Tem de existir pelo menos um Administrador ativo.",
-    "INVALID_CURRENT_PASSWORD": "A password atual está incorreta.",
+    "INVALID_CURRENT_PASSWORD": "A palavra-passe atual está incorreta.",
     "VENDOR_INACTIVE": "O fornecedor está inativo.",
     "ENVIRONMENT_NOT_FOUND": "Ambiente não encontrado.",
     "ENVIRONMENT_NAME_TAKEN": "Já existe um ambiente com este nome.",
     "ENVIRONMENT_IN_USE": "O ambiente tem servidores. Inative-o em vez de o eliminar.",
     "SERVICE_NOT_FOUND": "Serviço não encontrado.",
     "SERVICE_NAME_TAKEN": "Já existe um serviço com este nome.",
-    "SERVICE_IN_USE": "O serviço está associado a bancos de dados. Inative-o em vez de o eliminar.",
-    "OPERATING_SYSTEM_NOT_FOUND": "Sistema operacional não encontrado.",
-    "OPERATING_SYSTEM_TAKEN": "Já existe este sistema operacional com esta versão.",
-    "OPERATING_SYSTEM_IN_USE": "O sistema operacional está em uso por servidores ou bancos de dados. Inative-o em vez de o eliminar.",
+    "SERVICE_IN_USE": "O serviço está associado a instâncias. Inative-o em vez de o eliminar.",
+    "OPERATING_SYSTEM_NOT_FOUND": "Sistema operativo não encontrado.",
+    "OPERATING_SYSTEM_TAKEN": "Já existe este sistema operativo com esta versão.",
+    "OPERATING_SYSTEM_IN_USE": "O sistema operativo está em uso por servidores ou instâncias. Inative-o em vez de o eliminar.",
     "DBMS_NOT_FOUND": "SGBD não encontrado.",
     "DBMS_NAME_TAKEN": "Já existe um SGBD com este nome.",
-    "DBMS_IN_USE": "O SGBD tem bancos de dados. Inative-o em vez de o eliminar.",
+    "DBMS_IN_USE": "O SGBD tem instâncias. Inative-o em vez de o eliminar.",
     "SERVER_NOT_FOUND": "O servidor não existe.",
     "SERVER_NAME_TAKEN": "Já existe um servidor com este nome.",
-    "SERVER_IN_USE": "O servidor tem bancos de dados. Inative-o em vez de o eliminar.",
+    "SERVER_IN_USE": "O servidor tem instâncias. Inative-o em vez de o eliminar.",
     "SERVER_INACTIVE": "O servidor está inativo e não pode ser escolhido.",
     "ENVIRONMENT_INACTIVE": "O ambiente está inativo e não pode ser escolhido.",
-    "OPERATING_SYSTEM_INACTIVE": "O sistema operacional está inativo e não pode ser escolhido.",
+    "OPERATING_SYSTEM_INACTIVE": "O sistema operativo está inativo e não pode ser escolhido.",
     "DBMS_INACTIVE": "O SGBD está inativo e não pode ser escolhido.",
     "SERVICE_INACTIVE": "O serviço está inativo e não pode ser escolhido.",
     "APPLICATION_NOT_FOUND": "Aplicação não encontrada.",
     "APPLICATION_NAME_TAKEN": "Já existe uma aplicação com este nome.",
     "APPLICATION_INACTIVE": "A aplicação está inativa e não pode ser escolhida.",
     "APPLICATION_IN_USE": "A aplicação está associada a bases de dados. Inative-a em vez de a eliminar.",
-    "DATABASE_NOT_FOUND": "O banco de dados não existe.",
-    "DATABASE_NAME_TAKEN": "Já existe um banco de dados com este nome neste servidor.",
+    "DATABASE_NOT_FOUND": "A instância não existe.",
+    "DATABASE_NAME_TAKEN": "Já existe uma instância com este nome neste servidor.",
     "DBMS_VERSION_NOT_FOUND": "A versão do SGBD não existe.",
     "OS_VERSION_NOT_FOUND": "A versão do SO não existe.",
     "CURRENT_VERSION_REQUIRED": "Marque outra versão como atual em vez de desmarcar esta.",
-    "DATABASE_SERVICE_EXISTS": "Este serviço já está associado ao banco de dados.",
-    "DATABASE_SERVICE_NOT_FOUND": "O serviço não está associado a este banco de dados.",
-    "HOSTED_DATABASE_NAME_TAKEN": "Já existe uma base de dados com este nome neste banco de dados.",
+    "DATABASE_SERVICE_EXISTS": "Este serviço já está associado à instância.",
+    "DATABASE_SERVICE_NOT_FOUND": "O serviço não está associado a esta instância.",
+    "HOSTED_DATABASE_NAME_TAKEN": "Já existe uma base de dados com este nome nesta instância.",
     "HOSTED_DATABASE_NOT_FOUND": "A base de dados não existe.",
     "PREFERENCE_LIMIT_REACHED": "Atingiu o número máximo de preferências guardadas.",
     "NOTE_NOT_FOUND": "A nota já não existe.",
@@ -560,13 +560,13 @@
   "modules": {
     "environments": "Ambientes",
     "servers": "Servidores",
-    "operatingSystems": "Sistemas operacionais",
+    "operatingSystems": "Sistemas operativos",
     "vendors": "Fornecedores",
     "dbms": "SGBD",
     "services": "Serviços",
     "applications": "Aplicações",
-    "databases": "Bancos de dados",
-    "infrastructure": "Infraestrutura",
+    "databases": "Instâncias",
+    "infrastructure": "Arquitetura",
     "users": "Utilizadores",
     "profiles": "Perfis de acesso",
     "audit": "Auditoria",
@@ -575,9 +575,9 @@
   "permissions": {
     "module": "Módulo",
     "view": "Ver",
-    "create": "Incluir",
+    "create": "Criar",
     "edit": "Editar",
-    "delete": "Excluir",
+    "delete": "Eliminar",
     "toggleModule": "Todas as ações em {module}",
     "toggleAction": "{action} em todos os módulos",
     "notApplicable": "Não se aplica a este módulo"
@@ -596,7 +596,7 @@
       },
       "overview": {
         "title": "Visão geral",
-        "p1": "O DBA Hub centraliza as informações e os recursos da equipa DBA dos Transportes Metropolitanos de Lisboa: o catálogo dos bancos de dados e dos servidores, os cadastros de apoio (ambientes, sistemas operacionais, SGBD, fornecedores, serviços e aplicações), o diagrama de infraestrutura por serviço e um dashboard, com perfis de acesso e auditoria.",
+        "p1": "O DBA Hub centraliza as informações e os recursos da equipa DBA dos Transportes Metropolitanos de Lisboa: o catálogo das instâncias e dos servidores, os registos de apoio (ambientes, sistemas operativos, SGBD, fornecedores, serviços e aplicações), o diagrama de arquitetura por serviço e um dashboard, com perfis de acesso e auditoria.",
         "p2": "A aplicação tem duas partes: o frontend Next.js, o único serviço exposto aos utilizadores, e a API Fastify, que só escuta no próprio servidor. O browser fala apenas com o Next.js, o Next.js chama a API e só a API acede ao PostgreSQL.",
         "flow": {
           "browser": "Browser",
@@ -621,7 +621,7 @@
         "purposes": {
           "next": "Framework React: páginas (App Router), Server Components, autenticação e proxy para a API",
           "react": "Biblioteca da interface",
-          "nextAuth": "Login com credenciais e sessão JWT de 8 horas",
+          "nextAuth": "Início de sessão com credenciais e sessão JWT de 8 horas",
           "baseUi": "Componentes acessíveis no estilo shadcn base-nova: menus, diálogos, listas de escolha, separadores",
           "tailwind": "Estilos (CSS utilitário) e temas claro e escuro",
           "reactQuery": "Pedidos à API, cache e atualização dos dados no browser",
@@ -629,7 +629,7 @@
           "nextIntl": "Traduções PT, EN e ES e formatação de datas e números",
           "nextThemes": "Escolha do tema (claro, escuro ou do sistema)",
           "lucide": "Ícones",
-          "jspdf": "Exportação para PDF no browser (infraestrutura e este documento)",
+          "jspdf": "Exportação para PDF no browser (arquitetura e este documento)",
           "sonner": "Notificações",
           "dateFns": "Datas",
           "fastify": "Servidor HTTP da API",
@@ -637,7 +637,7 @@
           "zodProvider": "Liga os esquemas zod às rotas do Fastify (validação e tipos) e gera a documentação da API",
           "prisma": "Acesso ao PostgreSQL, migrações e tipos gerados a partir do esquema",
           "helmet": "Cabeçalhos HTTP de segurança",
-          "rateLimit": "Limite de tentativas de login",
+          "rateLimit": "Limite de tentativas de início de sessão",
           "multipart": "Carregamento de imagens",
           "tsx": "Execução do TypeScript em desenvolvimento, com recarga automática",
           "typescript": "Tipagem estática em todo o código (modo strict)",
@@ -678,8 +678,8 @@
           "2": "Interface com shadcn/ui (estilo base-nova sobre Base UI) e Tailwind CSS 4, com o grafismo da TML, ícones Lucide e tema claro e escuro.",
           "3": "Formulários com React Hook Form e zod. Os erros da API chegam como códigos estáveis e são traduzidos na interface.",
           "4": "Todas as listas usam o mesmo componente: pesquisa, filtros, ordenação, paginação, agrupamento, vistas em lista, cartões ou painel lateral, colunas redimensionáveis e escolha de colunas guardada por utilizador.",
-          "5": "O dashboard e o diagrama de infraestrutura são desenhados em SVG próprio, sem biblioteca de gráficos; a exportação para PDF é feita no browser com jsPDF.",
-          "6": "Idiomas com next-intl (PT, EN e ES); o idioma escolhido fica num cookie."
+          "5": "O dashboard e o diagrama de arquitetura são desenhados em SVG próprio, sem biblioteca de gráficos; a exportação para PDF é feita no browser com jsPDF.",
+          "6": "Traduções com next-intl em PT, EN e ES. Os idiomas ativos são definidos por `APP_LOCALES` (por omissão só inglês, sem seletor de idioma); com mais de um, o escolhido fica num cookie."
         }
       },
       "backend": {
@@ -691,7 +691,7 @@
           "4": "As listas devolvem `'{ data, total }'` e aceitam `limit`, `offset`, `q`, `sort`, `order` e `active`.",
           "5": "Eliminação lógica: um registo em uso não é apagado; é inativado e continua no histórico.",
           "6": "As imagens (logótipos e fotografias) ficam na base de dados, na tabela `images` (bytea), e são servidas pela própria API.",
-          "7": "Segurança: cabeçalhos HTTP com helmet, limite de tentativas de login e corpo dos pedidos limitado a 1 MB."
+          "7": "Segurança: cabeçalhos HTTP com helmet, limite de tentativas de início de sessão e corpo dos pedidos limitado a 1 MB."
         },
         "routes": "A API tem {count} operações, todas descritas na documentação da API (roda dentada › API)."
       },
@@ -699,11 +699,11 @@
         "title": "Autenticação, permissões e auditoria",
         "permissions": "Permissões",
         "items": {
-          "1": "Login com Auth.js v5 (credenciais). A API valida a palavra-passe, guardada com hash scrypt. A sessão é um JWT com duração de 8 horas.",
+          "1": "Início de sessão com Auth.js v5 (credenciais). A API valida a palavra-passe, guardada com hash scrypt. A sessão é um JWT com duração de 8 horas.",
           "2": "O browser nunca chama a API diretamente. O proxy `/api/proxy` do Next.js lê a sessão e assina o cabeçalho `X-Internal-Token` (HMAC-SHA256, válido 60 segundos) com o id do utilizador.",
           "3": "A API verifica o token em todos os pedidos (exceto `/health`) e carrega o utilizador e as suas permissões a partir da base de dados.",
-          "4": "Permissões por módulo (ver, incluir, editar e excluir), atribuídas através de perfis de acesso. O perfil de administrador do sistema tem todas.",
-          "5": "Auditoria: todas as escritas nos cadastros ficam registadas com o utilizador, o módulo, a ação e os valores antes e depois. Os logins também.",
+          "4": "Permissões por módulo (ver, criar, editar e eliminar), atribuídas através de perfis de acesso. O perfil de administrador do sistema tem todas.",
+          "5": "Auditoria: todas as alterações aos dados ficam registadas com o utilizador, o módulo, a ação e os valores antes e depois. Os inícios de sessão também.",
           "6": "Os segredos ficam apenas nos ficheiros `.env` do servidor, fora do repositório."
         }
       },
@@ -718,24 +718,24 @@
         "models": {
           "Image": "Imagens (logótipos e fotografias), guardadas em bytea",
           "Profile": "Perfis de acesso",
-          "ProfilePermission": "Permissões de cada perfil por módulo (ver, incluir, editar, excluir)",
+          "ProfilePermission": "Permissões de cada perfil por módulo (ver, criar, editar, eliminar)",
           "User": "Utilizadores",
           "UserPreference": "Preferências da interface de cada utilizador (colunas das listas)",
           "AuditLog": "Registo das ações dos utilizadores, por módulo",
           "Environment": "Ambientes (ex.: Produção, Testes), com a sua cor",
           "Vendor": "Fornecedores",
-          "OperatingSystem": "Sistemas operacionais (nome e versão)",
+          "OperatingSystem": "Sistemas operativos (nome e versão)",
           "Dbms": "SGBD (ex.: PostgreSQL, SQL Server, Oracle Database)",
-          "Service": "Serviços associáveis aos bancos de dados",
+          "Service": "Serviços associáveis às instâncias",
           "Application": "Aplicações registadas pelos utilizadores",
-          "Server": "Servidores: IP, ambiente, sistema operacional, CPU e tipo de infraestrutura",
-          "Database": "Bancos de dados catalogados; o ambiente vem do servidor",
-          "DatabaseDbmsVersion": "Histórico de versões do SGBD de cada banco de dados",
-          "DatabaseOsVersion": "Histórico de versões do sistema operacional de cada banco de dados",
-          "HostedDatabase": "Bases de dados existentes em cada banco de dados (instância)",
-          "HostedDatabaseApplication": "Aplicações associadas a cada base de dados hospedada",
-          "DatabaseService": "Serviços associados a cada banco de dados",
-          "DatabaseNote": "Notas dos utilizadores sobre cada banco de dados"
+          "Server": "Servidores: IP, ambiente, sistema operativo, CPU e tipo de infraestrutura",
+          "Database": "Instâncias catalogadas; o ambiente vem do servidor",
+          "DatabaseDbmsVersion": "Histórico de versões do SGBD de cada instância",
+          "DatabaseOsVersion": "Histórico de versões do sistema operativo de cada instância",
+          "HostedDatabase": "Bases de dados existentes em cada instância",
+          "HostedDatabaseApplication": "Aplicações associadas a cada base de dados alojada",
+          "DatabaseService": "Serviços associados a cada instância",
+          "DatabaseNote": "Notas dos utilizadores sobre cada instância"
         }
       },
       "interface": {
@@ -754,7 +754,7 @@
           "1": "TypeScript em modo strict no frontend e no backend (`npm run typecheck`).",
           "2": "ESLint e Prettier para a qualidade e a formatação do código (`npm run lint`).",
           "3": "Vitest: testes da API com repositórios em memória (sem PostgreSQL) e testes unitários do frontend, incluindo a verificação de que todas as traduções existem nos três idiomas (`npm test`).",
-          "4": "Playwright no Microsoft Edge: fluxos completos (login, cadastros, catálogo, infraestrutura, colunas) e acessibilidade de todas as páginas (`npm run test:e2e`).",
+          "4": "Playwright no Microsoft Edge: fluxos completos (início de sessão, registos, catálogo, arquitetura, colunas) e acessibilidade de todas as páginas (`npm run test:e2e`).",
           "5": "Antes de dar uma sprint como concluída correm o typecheck, o lint e os testes."
         }
       },
@@ -775,9 +775,10 @@
           "authUrl": "Endereço público da aplicação",
           "internalTokenSecret": "Segredo partilhado para assinar o X-Internal-Token (igual nos dois ficheiros)",
           "backendUrl": "Endereço interno da API",
+          "appLocales": "Idiomas ativos, separados por vírgulas, o primeiro por omissão (opcional; só en por omissão; pt,en,es para os três)",
           "databaseUrl": "Ligação ao PostgreSQL",
           "hostPort": "Endereço e porta em que a API escuta",
-          "loginRateLimit": "Tentativas de login permitidas em 15 minutos (opcional; 10 por omissão)",
+          "loginRateLimit": "Tentativas de início de sessão permitidas em 15 minutos (opcional; 10 por omissão)",
           "seedAdminPassword": "Palavra-passe inicial do administrador criado pelo seed"
         }
       },
@@ -804,7 +805,7 @@
       "2": "Permissões: cada operação indica as permissões aceites (basta uma). Sem permissão, a API responde 403 com o código `FORBIDDEN`.",
       "3": "Listas: respondem `'{ data, total }'` e aceitam `limit` (1 a 200, por omissão 50), `offset`, `q` (pesquisa), `sort`, `order` (`asc` ou `desc`) e `active` (`true` ou `false`).",
       "4": "Validação: o corpo, os parâmetros e a query string são validados com zod; os erros devolvem 400 com o código `VALIDATION_ERROR`.",
-      "5": "Escritas: `POST` cria (201), `PATCH` altera só os campos enviados e `DELETE` elimina (204). As escritas nos cadastros ficam registadas na auditoria.",
+      "5": "Escritas: `POST` cria (201), `PATCH` altera só os campos enviados e `DELETE` elimina (204). Todas as escritas ficam registadas na auditoria.",
       "6": "Eliminação: um registo em uso por outros dados não é eliminado (409); deve ser inativado."
     },
     "search": "Pesquisar por caminho, método, permissão ou descrição",
@@ -850,14 +851,14 @@
       "audit": "Auditoria",
       "auth": "Autenticação",
       "dashboard": "Dashboard",
-      "databases": "Bancos de dados",
+      "databases": "Instâncias",
       "dbms": "SGBD",
       "docs": "Documentação",
       "environments": "Ambientes",
       "health": "Estado",
       "images": "Imagens",
-      "infrastructure": "Infraestrutura",
-      "operating-systems": "Sistemas operacionais",
+      "infrastructure": "Arquitetura",
+      "operating-systems": "Sistemas operativos",
       "preferences": "Preferências",
       "profiles": "Perfis de acesso",
       "servers": "Servidores",
@@ -883,51 +884,51 @@
       },
       "auth": {
         "login": {
-          "post": "Validar as credenciais no login (chamado pelo Auth.js com o token de serviço)"
+          "post": "Validar as credenciais no início de sessão (chamado pelo Auth.js com o token de serviço)"
         },
         "me": {
           "get": "Utilizador da sessão e as suas permissões"
         }
       },
       "dashboard": {
-        "get": "Indicadores do dashboard (bancos de dados e servidores)"
+        "get": "Indicadores do dashboard (instâncias e servidores)"
       },
       "databases": {
-        "get": "Listar bancos de dados (filtros por servidor, ambiente, SGBD, serviço, backup e réplica)",
+        "get": "Listar instâncias (filtros por servidor, ambiente, SGBD, serviço, backup e réplica)",
         "export": {
-          "get": "Exportar os bancos de dados filtrados, com as suas bases de dados (sem paginação)"
+          "get": "Exportar as instâncias filtradas, com as suas bases de dados (sem paginação)"
         },
-        "post": "Criar um banco de dados",
-        "getOne": "Obter um banco de dados",
-        "patchOne": "Alterar um banco de dados (só os campos enviados)",
-        "deleteOne": "Eliminar um banco de dados (se não estiver em uso)",
+        "post": "Criar uma instância",
+        "getOne": "Obter uma instância",
+        "patchOne": "Alterar uma instância (só os campos enviados)",
+        "deleteOne": "Eliminar uma instância (se não estiver em uso)",
         "dbmsVersions": {
-          "get": "Histórico de versões do SGBD de um banco de dados",
+          "get": "Histórico de versões do SGBD de uma instância",
           "post": "Registar uma versão do SGBD",
           "patchOne": "Alterar uma versão do SGBD do histórico",
           "deleteOne": "Eliminar uma versão do SGBD do histórico"
         },
         "osVersions": {
-          "get": "Histórico de versões do sistema operacional de um banco de dados",
-          "post": "Registar uma versão do sistema operacional",
-          "patchOne": "Alterar uma versão do sistema operacional do histórico",
-          "deleteOne": "Eliminar uma versão do sistema operacional do histórico"
+          "get": "Histórico de versões do sistema operativo de uma instância",
+          "post": "Registar uma versão do sistema operativo",
+          "patchOne": "Alterar uma versão do sistema operativo do histórico",
+          "deleteOne": "Eliminar uma versão do sistema operativo do histórico"
         },
         "hostedDatabases": {
-          "get": "Bases de dados hospedadas num banco de dados",
-          "post": "Adicionar uma base de dados hospedada",
-          "patchOne": "Alterar uma base de dados hospedada",
-          "deleteOne": "Remover uma base de dados hospedada"
+          "get": "Bases de dados alojadas numa instância",
+          "post": "Adicionar uma base de dados alojada",
+          "patchOne": "Alterar uma base de dados alojada",
+          "deleteOne": "Remover uma base de dados alojada"
         },
         "services": {
-          "get": "Serviços associados a um banco de dados",
-          "post": "Associar um serviço a um banco de dados",
+          "get": "Serviços associados a uma instância",
+          "post": "Associar um serviço a uma instância",
           "patchOne": "Alterar as notas de um serviço associado",
-          "deleteOne": "Desassociar um serviço de um banco de dados"
+          "deleteOne": "Desassociar um serviço de uma instância"
         },
         "notes": {
-          "get": "Notas de um banco de dados, da mais recente para a mais antiga",
-          "post": "Adicionar uma nota a um banco de dados",
+          "get": "Notas de uma instância, da mais recente para a mais antiga",
+          "post": "Adicionar uma nota a uma instância",
           "patchOne": "Editar uma nota (só o dono ou um Administrador)",
           "deleteOne": "Eliminar uma nota (só o dono ou um Administrador)"
         }
@@ -968,16 +969,16 @@
         "getOne": "Obter uma imagem"
       },
       "infrastructure": {
-        "get": "Mapa de infraestrutura de um serviço ou de uma aplicação: servidores agrupados por ambiente"
+        "get": "Mapa de arquitetura de um serviço ou de uma aplicação: servidores agrupados por ambiente"
       },
       "operatingSystems": {
-        "get": "Listar sistemas operacionais",
-        "post": "Criar um sistema operacional",
-        "getOne": "Obter um sistema operacional",
-        "patchOne": "Alterar um sistema operacional (só os campos enviados)",
-        "deleteOne": "Eliminar um sistema operacional (se não estiver em uso)",
+        "get": "Listar sistemas operativos",
+        "post": "Criar um sistema operativo",
+        "getOne": "Obter um sistema operativo",
+        "patchOne": "Alterar um sistema operativo (só os campos enviados)",
+        "deleteOne": "Eliminar um sistema operativo (se não estiver em uso)",
         "options": {
-          "get": "Sistemas operacionais ativos, para listas de escolha"
+          "get": "Sistemas operativos ativos, para listas de escolha"
         }
       },
       "preferences": {

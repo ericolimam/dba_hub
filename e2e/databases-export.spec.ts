@@ -32,7 +32,7 @@ async function exportSheet(page: Page, option: string) {
   const download = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: new RegExp(option) }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^bancos-de-dados-.*\.xlsx$/);
+  expect(file.suggestedFilename()).toMatch(/^instancias-.*\.xlsx$/);
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(await file.path());
   const worksheet = workbook.worksheets[0]!;
@@ -41,7 +41,7 @@ async function exportSheet(page: Page, option: string) {
   return { name: worksheet.name, header: rows[0] ?? [], rows: rows.slice(1), file: file.suggestedFilename() };
 }
 
-test("bancos de dados: exportar para Excel as duas listas, de acordo com a pesquisa", async ({ page }) => {
+test("instâncias: exportar para Excel as duas listas, de acordo com a pesquisa", async ({ page }) => {
   // ---- Dados ----
   const environment = await firstOption(page, "/environments", /Produção/);
   const os = await firstOption(page, "/operating-systems");
@@ -65,9 +65,9 @@ test("bancos de dados: exportar para Excel as duas listas, de acordo com a pesqu
   // ---- Lista de bancos de dados: os dois que correspondem à pesquisa ----
   await page.goto("/databases");
   await expectRows(page, TOKEN, 2);
-  const databases = await exportSheet(page, "Lista de bancos de dados");
-  expect(databases.name).toBe("Bancos de dados");
-  expect(databases.header.slice(0, 5)).toEqual(["Banco de dados", "Servidor", "Endereço IP", "Ambiente", "SGBD"]);
+  const databases = await exportSheet(page, "Lista de instâncias");
+  expect(databases.name).toBe("Instâncias");
+  expect(databases.header.slice(0, 5)).toEqual(["Instância", "Servidor", "Endereço IP", "Ambiente", "SGBD"]);
   expect(databases.rows.map((row) => row[0])).toEqual([FIRST, SECOND]);
   expect(databases.rows[0]).toEqual(expect.arrayContaining([SERVER, "10.123.9.9", environment.name, dbms.name, "Sim"]));
   expect(databases.rows[0]?.[databases.header.indexOf("Bases de dados")]).toBe("2");
@@ -76,7 +76,7 @@ test("bancos de dados: exportar para Excel as duas listas, de acordo com a pesqu
   // ---- Lista de bases de dados: uma linha por base; o banco sem bases não aparece ----
   const hosted = await exportSheet(page, "Lista de bases de dados");
   expect(hosted.name).toBe("Bases de dados");
-  expect(hosted.header.slice(0, 4)).toEqual(["Ambiente", "Nome da base", "Banco de dados", "SGBD"]);
+  expect(hosted.header.slice(0, 4)).toEqual(["Ambiente", "Nome da base", "Instância", "SGBD"]);
   expect(hosted.rows.map((row) => [row[1], row[2]])).toEqual([
     ["Compras", FIRST],
     ["Vendas", FIRST],
@@ -84,7 +84,7 @@ test("bancos de dados: exportar para Excel as duas listas, de acordo com a pesqu
 
   // ---- Segue a pesquisa: só o segundo banco, que não tem bases ----
   await expectRows(page, SECOND, 1);
-  const onlySecond = await exportSheet(page, "Lista de bancos de dados");
+  const onlySecond = await exportSheet(page, "Lista de instâncias");
   expect(onlySecond.rows.map((row) => row[0])).toEqual([SECOND]);
   await page.getByRole("button", { name: "Exportar para Excel" }).click();
   await page.getByRole("menuitem", { name: /Lista de bases de dados/ }).click();

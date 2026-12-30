@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { adminPassword, expectAccessible } from "./helpers";
+import { adminPassword, expectAccessible, PT_LOCALE_COOKIE } from "./helpers";
 
 test.describe("autenticação", () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
+  // Sem sessão, mas com o idioma em português (os testes estão escritos em português)
+  test.use({ storageState: { cookies: [PT_LOCALE_COOKIE], origins: [] } });
 
   test("sem sessão, as páginas redirecionam para o login (com regresso à página pedida)", async ({ page }) => {
     await page.goto("/databases");
@@ -18,7 +19,7 @@ test.describe("autenticação", () => {
     await page.locator("#email").fill("admin@dbahub.local");
     await page.locator("#password").fill("password-errada");
     await page.getByRole("button", { name: "Entrar" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveText("E-mail ou password incorretos.");
+    await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveText("E-mail ou palavra-passe incorretos.");
     await expect(page).toHaveURL(/\/login/);
   });
 

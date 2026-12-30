@@ -5,6 +5,7 @@ import { TransitLine } from "@/components/brand/transit-line";
 import { LisbonBridge, TransitMap } from "@/components/brand/transit-map";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { enabledLocales } from "@/i18n/config";
 import { LoginForm } from "./login-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -57,7 +58,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
       {/* Painel do formulário */}
       <main className="relative flex flex-col bg-background">
         <header className="flex justify-end gap-1 p-3">
-          <LanguageSwitcher />
+          <LanguageSwitcher locales={enabledLocales()} />
           <ThemeToggle />
         </header>
         <div className="flex flex-1 items-center justify-center px-6 pb-12">

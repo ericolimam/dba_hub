@@ -28,7 +28,7 @@ test.afterAll(async ({ browser }) => {
   await page.close();
 });
 
-test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async ({ page }) => {
+test("catálogo: servidor, instância, sublistas, lista e dashboard", async ({ page }) => {
   const service = await page.request.post("/api/proxy/services", { data: { name: SERVICE } });
   expect(service.status()).toBe(201);
   const application = await page.request.post("/api/proxy/applications", { data: { name: APPLICATION } });
@@ -38,8 +38,8 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await page.goto("/");
   const tile = (label: string) => page.getByRole("link", { name: new RegExp(`^${label}`) });
   const value = async (label: string) => Number((await tile(label).locator(".text-3xl").textContent())?.replace(/\D/g, ""));
-  await expect(tile("Bancos de dados")).toBeVisible();
-  const before = { databases: await value("Bancos de dados"), hosted: await value("Bases de dados hospedadas") };
+  await expect(tile("Instâncias")).toBeVisible();
+  const before = { databases: await value("Instâncias"), hosted: await value("Bases de dados alojadas") };
 
   // ---- Servidor ----
   await page.goto("/servers");
@@ -53,7 +53,7 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await pick(page, "#server-os", /Windows Server\s*2022/);
   await page.locator("#server-cpuCount").fill("2");
   await page.locator("#server-coresPerSocket").fill("12");
-  await expect(page.getByText("2 × 12 = 24 cores no total")).toBeVisible();
+  await expect(page.getByText("2 × 12 = 24 núcleos no total")).toBeVisible();
   await page.locator("#server-infra-CLOUD").click();
   await sheet(page).getByRole("button", { name: "Guardar" }).click();
   await expect(sheet(page)).toBeHidden();
@@ -62,7 +62,7 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
 
   // ---- Banco de dados ----
   await page.goto("/databases");
-  await page.getByRole("button", { name: "Novo banco de dados" }).click();
+  await page.getByRole("button", { name: "Nova instância" }).click();
   await page.locator("#database-name").fill(DATABASE);
   await pick(page, "#database-server", new RegExp(SERVER));
   await expect(sheet(page).getByText("Produção", { exact: true })).toBeVisible(); // ambiente herdado
@@ -97,7 +97,7 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await expect(sheet(page).locator("tbody tr").filter({ hasText: "Compras" })).not.toContainText(APPLICATION);
   await page.locator("#hosted-database-name").fill("vendas");
   await sheet(page).getByRole("button", { name: "Guardar" }).click();
-  await expect(page.getByText("Já existe uma base de dados com este nome neste banco de dados.")).toBeVisible();
+  await expect(page.getByText("Já existe uma base de dados com este nome nesta instância.")).toBeVisible();
   await sheet(page).getByRole("button", { name: "Fechar" }).first().click();
 
   // Versões do SGBD: a nova atual substitui a anterior
@@ -148,7 +148,7 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await expect(sheet(page)).toBeHidden();
   await row.getByRole("button", { name: `2 bases de dados em ${DATABASE}` }).hover();
   const popup = page.locator('[data-slot="hover-card-content"]');
-  await expect(popup).toContainText("Bases de dados hospedadas");
+  await expect(popup).toContainText("Bases de dados alojadas");
   await expect(popup.locator("li")).toHaveText(["Compras", "Vendas"]);
   await page.mouse.move(5, 5);
   await search(page, "compras");
@@ -159,13 +159,13 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await expectRows(page, SERVER, 1);
   await page.locator("main tbody tr").filter({ hasText: SERVER }).getByRole("button", { name: "Eliminar" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Eliminar" }).click();
-  await expect(page.getByText("O servidor tem bancos de dados. Inative-o em vez de o eliminar.")).toBeVisible();
+  await expect(page.getByText("O servidor tem instâncias. Inative-o em vez de o eliminar.")).toBeVisible();
 
   // ---- Dashboard reflete o novo banco de dados ----
   // "Pelo menos": a base de dados é partilhada e outros utilizadores podem estar a registar dados
   await page.goto("/");
-  await expect.poll(() => value("Bancos de dados")).toBeGreaterThanOrEqual(before.databases + 1);
-  expect(await value("Bases de dados hospedadas")).toBeGreaterThanOrEqual(before.hosted + 2);
+  await expect.poll(() => value("Instâncias")).toBeGreaterThanOrEqual(before.databases + 1);
+  expect(await value("Bases de dados alojadas")).toBeGreaterThanOrEqual(before.hosted + 2);
   const versions = page.locator("table", { has: page.locator("caption", { hasText: "Versões do SGBD em uso" }) });
   // A versão conta nos dados; no gráfico pode juntar-se em "Outros" quando há mais de 10 versões reais
   const stats = await (await page.request.get("/api/proxy/dashboard")).json();
@@ -178,7 +178,7 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await firstVersion.focus();
   await expect(versions.getByRole("tooltip")).toBeVisible();
 
-  // ---- Infraestrutura: o serviço mostra o servidor no ambiente Produção ----
+  // ---- Arquitetura: o serviço mostra o servidor no ambiente Produção ----
   await page.goto("/infrastructure");
   await expect(page.getByText("Escolha um serviço ou uma aplicação para ver o diagrama")).toBeVisible();
   const combobox = page.getByRole("combobox", { name: "Serviço", exact: true });
@@ -190,7 +190,7 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await expect(node).toContainText("10.123.0.7");
   await expect(node).toContainText("Windows Server");
   await expect(node).toContainText(`SQL Server 16.0.1 · ${DATABASE}`);
-  await expect(node).toContainText("2 bases hospedadas");
+  await expect(node).toContainText("2 bases alojadas");
   // O banco de dados foi marcado como backup: etiqueta por baixo da imagem do servidor
   await expect(node.getByText("Backup", { exact: true })).toBeVisible();
   await node.hover();
@@ -198,17 +198,17 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await expect(popup.locator("li")).toHaveText(["Compras", "Vendas"]);
   await page.mouse.move(5, 5);
   await expect(popup).toBeHidden();
-  await expectAccessible(page, "diagrama de infraestrutura");
+  await expectAccessible(page, "diagrama de arquitetura");
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Exportar PDF" }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/^infraestrutura-e2e-servico-\d+-\d{4}-\d{2}-\d{2}\.pdf$/);
+  expect(download.suggestedFilename()).toMatch(/^arquitetura-e2e-servico-\d+-\d{4}-\d{2}-\d{2}\.pdf$/);
   const pdf = await download.path();
   expect(fs.readFileSync(pdf).subarray(0, 5).toString()).toBe("%PDF-");
 
-  // ---- Infraestrutura por aplicação: o servidor com o nome da base associada ----
+  // ---- Arquitetura por aplicação: o servidor com o nome da base associada ----
   const appCombobox = page.getByRole("combobox", { name: "Aplicação", exact: true });
   await appCombobox.click();
   await appCombobox.fill(APPLICATION.toLowerCase());
@@ -220,5 +220,5 @@ test("catálogo: servidor, banco de dados, sublistas, lista e dashboard", async 
   await expect(appNode).toContainText("1 base da aplicação");
   await expect(appNode).toContainText("Vendas");
   await expect(appNode).not.toContainText("Compras");
-  await expectAccessible(page, "diagrama de infraestrutura por aplicação");
+  await expectAccessible(page, "diagrama de arquitetura por aplicação");
 });

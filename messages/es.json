@@ -41,7 +41,7 @@
     "catalog": "Catálogo",
     "databases": "Bases de datos",
     "servers": "Servidores",
-    "infrastructure": "Infraestructura",
+    "infrastructure": "Arquitectura",
     "registry": "Registros",
     "environments": "Entornos",
     "operatingSystems": "Sistemas operativos",
@@ -54,7 +54,7 @@
     "profiles": "Perfiles de acceso",
     "audit": "Auditoría",
     "docs": "Documentación",
-    "architecture": "Arquitectura",
+    "architecture": "Arquitectura técnica",
     "api": "API"
   },
   "table": {
@@ -272,7 +272,7 @@
       "empty": "{kind, select, application {Esta aplicación no tiene bases de datos asociadas en instancias activas.} other {Este servicio no tiene bases de datos activas asociadas.}}",
       "exportPdf": "Exportar PDF",
       "exporting": "Generando PDF…",
-      "diagramLabel": "{kind, select, application {Diagrama de infraestructura de la aplicación {name}} other {Diagrama de infraestructura del servicio {name}}}",
+      "diagramLabel": "{kind, select, application {Diagrama de arquitectura de la aplicación {name}} other {Diagrama de arquitectura del servicio {name}}}",
       "summary": "{environments, plural, =0 {ningún entorno} one {# entorno} other {# entornos}} · {servers, plural, =0 {ningún servidor} one {# servidor} other {# servidores}} · {databases, plural, =0 {ninguna base de datos} one {# base de datos} other {# bases de datos}} · {kind, select, application {{hosted, plural, =0 {ninguna base de la aplicación} one {# base de la aplicación} other {# bases de la aplicación}}} other {{hosted, plural, =0 {ninguna base alojada} one {# base alojada} other {# bases alojadas}}}}",
       "serversCount": "{count, plural, =0 {ningún servidor} one {# servidor} other {# servidores}}",
       "hostedCount": "{kind, select, application {{count, plural, =0 {Ninguna base de la aplicación} one {# base de la aplicación} other {# bases de la aplicación}}} other {{count, plural, =0 {Ninguna base alojada} one {# base alojada} other {# bases alojadas}}}}",
@@ -566,7 +566,7 @@
     "services": "Servicios",
     "applications": "Aplicaciones",
     "databases": "Bases de datos",
-    "infrastructure": "Infraestructura",
+    "infrastructure": "Arquitectura",
     "users": "Usuarios",
     "profiles": "Perfiles de acceso",
     "audit": "Auditoría",
@@ -596,7 +596,7 @@
       },
       "overview": {
         "title": "Visión general",
-        "p1": "DBA Hub centraliza la información y los recursos del equipo DBA de Transportes Metropolitanos de Lisboa: el catálogo de bases de datos y servidores, los registros de apoyo (entornos, sistemas operativos, SGBD, proveedores, servicios y aplicaciones), el diagrama de infraestructura por servicio y un panel, con perfiles de acceso y auditoría.",
+        "p1": "DBA Hub centraliza la información y los recursos del equipo DBA de Transportes Metropolitanos de Lisboa: el catálogo de bases de datos y servidores, los registros de apoyo (entornos, sistemas operativos, SGBD, proveedores, servicios y aplicaciones), el diagrama de arquitectura por servicio y un panel, con perfiles de acceso y auditoría.",
         "p2": "La aplicación tiene dos partes: el frontend Next.js, el único servicio expuesto a los usuarios, y la API Fastify, que solo escucha en el propio servidor. El navegador solo habla con Next.js, Next.js llama a la API y solo la API accede a PostgreSQL.",
         "flow": {
           "browser": "Navegador",
@@ -629,7 +629,7 @@
           "nextIntl": "Traducciones PT, EN y ES y formato de fechas y números",
           "nextThemes": "Elección del tema (claro, oscuro o del sistema)",
           "lucide": "Iconos",
-          "jspdf": "Exportación a PDF en el navegador (infraestructura y este documento)",
+          "jspdf": "Exportación a PDF en el navegador (arquitectura y este documento)",
           "sonner": "Notificaciones",
           "dateFns": "Fechas",
           "fastify": "Servidor HTTP de la API",
@@ -678,8 +678,8 @@
           "2": "Interfaz con shadcn/ui (estilo base-nova sobre Base UI) y Tailwind CSS 4, con la identidad visual de TML, iconos Lucide y tema claro y oscuro.",
           "3": "Formularios con React Hook Form y zod. Los errores de la API llegan como códigos estables y se traducen en la interfaz.",
           "4": "Todas las listas usan el mismo componente: búsqueda, filtros, ordenación, paginación, agrupación, vistas en lista, tarjetas o panel lateral, columnas redimensionables y elección de columnas guardada por usuario.",
-          "5": "El panel y el diagrama de infraestructura se dibujan con SVG propio, sin biblioteca de gráficos; la exportación a PDF se hace en el navegador con jsPDF.",
-          "6": "Idiomas con next-intl (PT, EN y ES); el idioma elegido se guarda en una cookie."
+          "5": "El panel y el diagrama de arquitectura se dibujan con SVG propio, sin biblioteca de gráficos; la exportación a PDF se hace en el navegador con jsPDF.",
+          "6": "Traducciones con next-intl en PT, EN y ES. Los idiomas activos se definen con `APP_LOCALES` (por defecto solo inglés, sin selector de idioma); con más de uno, el elegido se guarda en una cookie."
         }
       },
       "backend": {
@@ -754,7 +754,7 @@
           "1": "TypeScript en modo strict en el frontend y en el backend (`npm run typecheck`).",
           "2": "ESLint y Prettier para la calidad y el formato del código (`npm run lint`).",
           "3": "Vitest: pruebas de la API con repositorios en memoria (sin PostgreSQL) y pruebas unitarias del frontend, incluida la verificación de que todas las traducciones existen en los tres idiomas (`npm test`).",
-          "4": "Playwright en Microsoft Edge: flujos completos (inicio de sesión, registros, catálogo, infraestructura, columnas) y accesibilidad de todas las páginas (`npm run test:e2e`).",
+          "4": "Playwright en Microsoft Edge: flujos completos (inicio de sesión, registros, catálogo, arquitectura, columnas) y accesibilidad de todas las páginas (`npm run test:e2e`).",
           "5": "Antes de dar un sprint por terminado se ejecutan el typecheck, el lint y las pruebas."
         }
       },
@@ -775,6 +775,7 @@
           "authUrl": "Dirección pública de la aplicación",
           "internalTokenSecret": "Secreto compartido para firmar el X-Internal-Token (igual en los dos archivos)",
           "backendUrl": "Dirección interna de la API",
+          "appLocales": "Idiomas activos, separados por comas, el primero por defecto (opcional; solo en por defecto; pt,en,es para los tres)",
           "databaseUrl": "Conexión a PostgreSQL",
           "hostPort": "Dirección y puerto en los que escucha la API",
           "loginRateLimit": "Intentos de inicio de sesión permitidos en 15 minutos (opcional; 10 por defecto)",
@@ -856,7 +857,7 @@
       "environments": "Entornos",
       "health": "Estado",
       "images": "Imágenes",
-      "infrastructure": "Infraestructura",
+      "infrastructure": "Arquitectura",
       "operating-systems": "Sistemas operativos",
       "preferences": "Preferencias",
       "profiles": "Perfiles de acceso",
@@ -968,7 +969,7 @@
         "getOne": "Obtener una imagen"
       },
       "infrastructure": {
-        "get": "Mapa de infraestructura de un servicio o de una aplicación: servidores agrupados por entorno"
+        "get": "Mapa de arquitectura de un servicio o de una aplicación: servidores agrupados por entorno"
       },
       "operatingSystems": {
         "get": "Listar sistemas operativos",

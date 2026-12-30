@@ -55,7 +55,7 @@ test("notas: linha do tempo, edição, eliminação e sino", async ({ page }) =>
   // ---- Adicionar: a mais recente em primeiro ----
   const add = sheet(page).getByRole("button", { name: "Adicionar nota" });
   await expect(add).toBeDisabled();
-  const items = sheet(page).getByRole("list", { name: "Linha do tempo das notas" }).getByRole("listitem");
+  const items = sheet(page).getByRole("list", { name: "Cronologia das notas" }).getByRole("listitem");
   for (const [index, text] of ["Migrado para o novo storage", "Backup validado\nSem erros"].entries()) {
     await sheet(page).getByLabel("Nova nota").fill(text);
     await add.click();
